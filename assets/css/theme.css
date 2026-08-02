@@ -1,0 +1,112 @@
+/* ==========================================================================
+   theme.css — Marken-Tokens (Redcare Corporate Design)
+   --------------------------------------------------------------------------
+   Alle Farben, Schriften, Radien und Schatten des Dashboards stehen hier.
+   Wer das Branding nachschärfen will, ändert ausschließlich diese Datei.
+
+   HERKUNFT DER WERTE
+   Die Farbwerte sind pixelgenau aus redcare-pharmacy.com abgenommen
+   (Screenshot der mobilen Startseite) — sie sind keine Schätzung:
+
+     Signalrot        #D92F3C   Logo, Wortmarke, Icons
+     Seitenhintergrund#FCF9F9   warmes Off-White
+     Header           #FFFFFF
+     Text             #1B1C1B
+     Apricot          #F6D2BF   Flächen-Akzent (Buttons/Kacheln auf der Website)
+     Lavendel         #D2CFFB   Flächen-Akzent
+     Blush            #FCEEE9   Flächen-Akzent
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Hausschrift
+   Redcare nutzt eine geometrische Grotesk mit einstöckigem „a" (Poppins-Nähe).
+   Die Datei liegt der Umgebung hier nicht bei; zum exakten Angleichen die
+   Schriftdateien nach assets/fonts/ legen und den Block unten aktivieren.
+   Bis dahin greift die Fallback-Kette — geometrisch, gleiche Anmutung.
+
+   @font-face {
+     font-family: "Redcare Sans";
+     src: url("../fonts/redcare-sans-400.woff2") format("woff2");
+     font-weight: 400;
+     font-display: swap;
+   }
+   @font-face {
+     font-family: "Redcare Sans";
+     src: url("../fonts/redcare-sans-600.woff2") format("woff2");
+     font-weight: 600;
+     font-display: swap;
+   }
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* --- Markenfarben ------------------------------------------------------ */
+  --rc-red: #d92f3c;          /* Signalfarbe: Logo, Primärbuttons, Akzente */
+  --rc-red-hover: #b8232f;    /* Hover-/Active-Zustand */
+  --rc-red-ring: rgba(217, 47, 60, 0.3);
+
+  /* --- Pastellflächen (Kachelmosaik der Website) ------------------------- */
+  --rc-apricot: #f6d2bf;
+  --rc-apricot-deep: #eebda3;
+  --rc-lavender: #d2cffb;
+  --rc-lavender-deep: #bdb8f7;
+  --rc-blush: #fceee9;
+  --rc-blush-deep: #fadfd6;
+
+  /* --- Neutrale Skala ---------------------------------------------------- */
+  --rc-ink: #1b1c1b;          /* Überschriften, primärer Text */
+  --rc-ink-2: #4a4a48;        /* Fließtext */
+  --rc-ink-3: #7d7b78;        /* Sekundärtext, Meta-Angaben */
+  --rc-line: #ece7e5;         /* Trennlinien, Rahmen */
+  --rc-line-strong: #ddd5d1;  /* Rahmen bei Hover */
+  --rc-surface: #ffffff;      /* Karten, Header */
+  --rc-surface-2: #fcf9f9;    /* Seitenhintergrund */
+  --rc-surface-3: #f7f2f0;    /* Eingelassene Flächen */
+
+  /* --- Statusfarben ------------------------------------------------------ */
+  --rc-ok: #1c7a56;
+  --rc-ok-soft: #e6f3ee;
+  --rc-warn: #9a5b12;
+  --rc-warn-soft: var(--rc-apricot);
+
+  /* --- Typografie -------------------------------------------------------- */
+  --rc-font: "Redcare Sans", "Poppins", "Century Gothic", "Avenir Next",
+    "Segoe UI", system-ui, -apple-system, sans-serif;
+  --rc-font-head: var(--rc-font);
+
+  --rc-fs-hero: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+  --rc-fs-h2: clamp(1.375rem, 1.2rem + 0.5vw, 1.75rem);
+  --rc-fs-h3: 1.125rem;
+  --rc-fs-base: 1rem;
+  --rc-fs-sm: 0.875rem;
+  --rc-fs-xs: 0.75rem;
+
+  --rc-lh-tight: 1.15;
+  --rc-lh-base: 1.6;
+  --rc-tracking-eyebrow: 0.14em;   /* wie „PHARMACY" in der Wortmarke */
+
+  /* --- Layout ------------------------------------------------------------ */
+  --rc-container: 1200px;
+  --rc-gutter: 24px;
+
+  /* Sehr weiche Rundungen — prägendes Merkmal des Auftritts:
+     Buttons sind vollständige Pillen, Kacheln großzügig gerundet. */
+  --rc-radius-sm: 12px;
+  --rc-radius: 20px;
+  --rc-radius-lg: 28px;
+  --rc-radius-pill: 999px;
+
+  /* --- Elevation ---------------------------------------------------------
+     Der Auftritt arbeitet fast schattenfrei und flächig. Schatten daher
+     nur sehr zurückhaltend. */
+  --rc-shadow-sm: 0 1px 2px rgba(27, 28, 27, 0.04);
+  --rc-shadow: 0 6px 20px rgba(27, 28, 27, 0.06);
+  --rc-shadow-lg: 0 14px 34px rgba(27, 28, 27, 0.1);
+
+  --rc-transition: 180ms cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+/* Akzentklassen für Kacheln — entsprechen dem Farbmosaik der Website. */
+.accent-lavender { --accent: var(--rc-lavender); --accent-deep: var(--rc-lavender-deep); }
+.accent-apricot  { --accent: var(--rc-apricot);  --accent-deep: var(--rc-apricot-deep); }
+.accent-blush    { --accent: var(--rc-blush);    --accent-deep: var(--rc-blush-deep); }
+.accent-red      { --accent: var(--rc-blush);    --accent-deep: var(--rc-red); }
