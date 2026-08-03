@@ -10,11 +10,21 @@
 
   /* ---------------------------------------------------------------- Icons */
 
+  /* Kachel-Icons: grid · desktop · users · chart · orders · checklist ·
+     support · ticket. Weitere lassen sich hier ergänzen und dann in
+     config.js über `icon: "…"` ansprechen. */
   var ICONS = {
     grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
     desktop: "M3 4h18v12H3zM8 20h8M12 16v4",
+    users:
+      "M16 19v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V19M12.5 5.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M22 19v-1.5a4 4 0 0 0-3-3.87M16 2.13a4 4 0 0 1 0 7.75",
     chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
     orders: "M6 2h9l5 5v15H6zM15 2v5h5M9 13h7M9 17h7",
+    checklist: "M9 3h6v3H9zM15 4.5h3v17H6v-17h3M8.5 13l2 2 4-4",
+    support:
+      "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4.9 4.9l4.3 4.3M14.8 14.8l4.3 4.3M14.8 9.2l4.3-4.3M4.9 19.1l4.3-4.3",
+    ticket:
+      "M3 8V6h18v2a2 2 0 0 0 0 4v6H3v-6a2 2 0 0 0 0-4M12 6v2M12 11v2M12 16v2",
     external: "M14 3h7v7M21 3l-9 9M19 14v6H4V5h6",
     play: "M6 3l14 9-14 9z",
     copy: "M9 9h11v11H9zM5 15V4h11",
@@ -51,19 +61,36 @@
     return typeof value === "string" && value.trim() !== "";
   }
 
-  /** Alle Ziele einer Kachel, die bereits gepflegt sind. */
-  function readyTargets(tile) {
-    if (tile.type === "multi") {
-      return (tile.urls || []).filter(function (entry) {
+  /**
+   * Gepflegte Ziele eines Eintrags. Funktioniert für eine ganze Kachel wie
+   * auch für eine einzelne Variante einer Auswahl-Kachel: `urls` (mehrere
+   * Tabs) hat Vorrang, sonst zählt `url`.
+   */
+  function targetsOf(node, fallbackLabel) {
+    if (Array.isArray(node.urls)) {
+      return node.urls.filter(function (entry) {
         return isFilled(entry.url);
       });
     }
+    if (isFilled(node.url)) {
+      return [{ label: node.label || fallbackLabel, url: node.url }];
+    }
+    return [];
+  }
+
+  /** Alle Ziele einer Kachel, die bereits gepflegt sind. */
+  function readyTargets(tile) {
     if (tile.type === "local") {
       return isFilled(tile.launch && tile.launch.target)
         ? [{ label: tile.title, url: tile.launch.target }]
         : [];
     }
-    return isFilled(tile.url) ? [{ label: tile.title, url: tile.url }] : [];
+    if (tile.type === "choice") {
+      return (tile.options || []).reduce(function (all, option) {
+        return all.concat(targetsOf(option, tile.title));
+      }, []);
+    }
+    return targetsOf(tile, tile.title);
   }
 
   /* -------------------------------------------------------------- Toasts */
@@ -168,6 +195,7 @@
 
   function buildBadge(tile, targets) {
     if (targets.length === 0) return el("span", "badge badge--pending", "Link ausstehend");
+
     if (tile.type === "multi") {
       return el(
         "span",
@@ -175,22 +203,40 @@
         targets.length === 1 ? "1 Tab" : targets.length + " Tabs"
       );
     }
+    if (tile.type === "choice") {
+      var labels = (tile.options || [])
+        .filter(function (option) { return targetsOf(option, tile.title).length > 0; })
+        .map(function (option) { return option.label; });
+      return el("span", "badge badge--count", labels.join(" / "));
+    }
     if (tile.type === "local") return el("span", "badge badge--ready", "Lokal");
     return el("span", "badge badge--ready", "Bereit");
   }
 
+  /**
+   * Technischer Hinweis unter der Beschreibung. Bei gepflegten Kacheln steht
+   * dort nur, was der Button nicht schon zeigt — bei offenen Kacheln, was noch
+   * fehlt.
+   */
   function buildMeta(tile, targets) {
     var meta = el("p", "card__meta");
 
     if (tile.type === "multi") {
-      if (targets.length > 0) {
-        meta.textContent = targets
-          .map(function (entry) { return entry.label; })
-          .join("  ·  ");
-      } else {
-        meta.textContent =
-          "Noch keine Ibis-Adressen hinterlegt — Eintrag in assets/js/config.js";
-      }
+      if (targets.length > 0) return null; // Liste steckt in "Einzeln öffnen"
+      meta.textContent =
+        "Noch keine Adressen hinterlegt (" +
+        (tile.urls || []).length +
+        " Ansichten vorbereitet) — Eintrag in assets/js/config.js";
+      return meta;
+    }
+
+    if (tile.type === "choice") {
+      var offen = (tile.options || [])
+        .filter(function (option) { return targetsOf(option, tile.title).length === 0; })
+        .map(function (option) { return option.label; });
+      if (offen.length === 0) return null;
+      meta.textContent =
+        "Noch ohne Adresse: " + offen.join(", ") + " — Eintrag in assets/js/config.js";
       return meta;
     }
 
@@ -206,6 +252,31 @@
     }
 
     return null;
+  }
+
+  /**
+   * Einzel-Links unterhalb von "Alle Tabs öffnen". Bis zu drei Ansichten
+   * stehen offen da; bei mehr wandern sie in ein Aufklappfeld, damit die
+   * Kachel auch bei vielen Ibis-Ansichten kompakt bleibt.
+   */
+  function buildSingleLinks(targets) {
+    var list = el("div", "card__links");
+    targets.forEach(function (entry) {
+      var single = el("a", "btn btn--soft btn--small", entry.label);
+      single.href = entry.url;
+      single.target = "_blank";
+      single.rel = "noopener";
+      list.appendChild(single);
+    });
+
+    if (targets.length <= 3) return list;
+
+    var details = el("details", "card__more");
+    details.appendChild(
+      el("summary", null, "Einzeln öffnen (" + targets.length + ")")
+    );
+    details.appendChild(list);
+    return details;
   }
 
   function buildCard(tile) {
@@ -230,6 +301,30 @@
 
     /* --- Aktionen ---------------------------------------------------- */
     var actions = el("div", "card__actions");
+
+    /* Auswahl-Kachel (z. B. Einteilung A/B): je Variante ein Button.
+       Varianten ohne Adresse bleiben inaktiv, die übrigen funktionieren. */
+    if (tile.type === "choice") {
+      var row = el("div", "choice");
+      (tile.options || []).forEach(function (option) {
+        var optionTargets = targetsOf(option, tile.title);
+        var button = el("button", "btn btn--primary choice__btn", option.label);
+        button.type = "button";
+        button.setAttribute("aria-label", tile.title + " " + option.label + " öffnen");
+        button.disabled = optionTargets.length === 0;
+        if (button.disabled) {
+          button.title = "Aktiv, sobald die Adresse in config.js hinterlegt ist.";
+        }
+        button.addEventListener("click", function () {
+          openMany(targetsOf(option, tile.title));
+        });
+        row.appendChild(button);
+      });
+      actions.appendChild(row);
+      card.appendChild(actions);
+      return card;
+    }
+
     var primary = el("button", "btn btn--primary");
     primary.type = "button";
 
@@ -265,14 +360,12 @@
     /* Sekundäraktionen: bei Ibis je Ansicht ein einzelner Pillen-Button,
        bei wmax das Kopieren des Startpfads. */
     if (tile.type === "multi" && ready) {
-      targets.forEach(function (entry) {
-        var single = el("a", "btn btn--soft", entry.label);
-        single.href = entry.url;
-        single.target = "_blank";
-        single.rel = "noopener";
-        actions.appendChild(single);
-      });
-    } else if (tile.type === "local" && ready) {
+      card.appendChild(actions);
+      card.appendChild(buildSingleLinks(targets));
+      return card;
+    }
+
+    if (tile.type === "local" && ready) {
       var copyBtn = el("button", "btn btn--quiet");
       copyBtn.type = "button";
       copyBtn.appendChild(icon("copy"));

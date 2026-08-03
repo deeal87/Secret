@@ -365,8 +365,66 @@ button { font: inherit; }
 }
 .btn--quiet:hover { background: var(--rc-line); }
 
+.btn--small { padding: 10px 18px; font-size: var(--rc-fs-xs); }
+
 .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
 .btn[disabled]:hover { background: var(--rc-red); }
+
+/* --- Auswahl-Kachel (Einteilung A/B) -------------------------------------
+   Gleichwertige Varianten nebeneinander, beide gleich breit. */
+
+.choice {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.choice__btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 12px;
+  font-size: 1.0625rem;
+  letter-spacing: 0.02em;
+}
+
+/* --- Einzel-Links einer Mehrfach-Kachel ---------------------------------- */
+
+.card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card__more { margin-top: 14px; }
+
+.card__more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 8px 4px;
+  color: var(--rc-ink-3);
+  font-size: var(--rc-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.card__more > summary::-webkit-details-marker { display: none; }
+
+/* Chevron, dreht sich beim Aufklappen */
+.card__more > summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--rc-transition);
+}
+.card__more[open] > summary::before { transform: rotate(45deg); }
+.card__more > summary:hover { color: var(--rc-red); }
+
+.card__more[open] .card__links { padding-top: 10px; }
 
 /* ============================ Hinweis-Banner ============================= */
 
@@ -469,7 +527,9 @@ button { font: inherit; }
   .grid { grid-template-columns: 1fr; }
   .hero { padding: 36px 0 40px; }
   .card { padding: 24px; }
-  .btn { width: 100%; }
+  /* Hauptaktionen über die volle Breite; Einzel-Links und die A/B-Auswahl
+     bleiben nebeneinander. */
+  .btn:not(.btn--small):not(.choice__btn) { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

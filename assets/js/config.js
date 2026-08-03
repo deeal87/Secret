@@ -7,9 +7,10 @@
 
    Kachel-Typen
    ------------
-   type: "multi"  → öffnet mehrere Tabs gleichzeitig (z. B. Ibis Steuerung)
-   type: "local"  → startet ein Programm auf dem lokalen Rechner (z. B. wmax)
-   type: "link"   → öffnet ein einzelnes Ziel in einem neuen Tab
+   type: "multi"   → öffnet mehrere Tabs gleichzeitig (z. B. Ibis Steuerung)
+   type: "choice"  → Auswahl zwischen mehreren Varianten (z. B. Einteilung A/B)
+   type: "local"   → startet ein Programm auf dem Rechner (z. B. wmax)
+   type: "link"    → öffnet ein einzelnes Ziel in einem neuen Tab
 
    Solange bei einer Kachel keine Adresse hinterlegt ist (leerer String), wird
    sie automatisch als "Link ausstehend" markiert und der Button ist inaktiv.
@@ -33,10 +34,11 @@ const DASHBOARD_CONFIG = {
     { label: "Steuerung", href: "#steuerung" },
     { label: "Auswertung", href: "#auswertung" },
     { label: "Aufträge", href: "#auftraege" },
+    { label: "Support", href: "#support" },
   ],
 
   tiles: [
-    /* ------------------------------------------------------------------ */
+    /* =================================================================== */
     {
       id: "ibis",
       group: "steuerung",
@@ -47,17 +49,23 @@ const DASHBOARD_CONFIG = {
         "je Ansicht ein eigener Tab.",
       icon: "grid",
       type: "multi",
-      // Reihenfolge hier = Reihenfolge der Tabs. Beliebig viele Einträge.
-      // → HIER DIE IBIS-URLS EINTRAGEN, z. B.:
-      //   { label: "Ibis – Übersicht", url: "https://ibis.intern/uebersicht" },
+
+      /* Reihenfolge hier = Reihenfolge der Tabs.
+         → NUR NOCH DIE url-WERTE EINTRAGEN, die Ansichten stehen schon.
+         Weitere Ansichten einfach als neue Zeile anhängen. */
       urls: [
-        { label: "Ibis – Ansicht 1", url: "" },
-        { label: "Ibis – Ansicht 2", url: "" },
-        { label: "Ibis – Ansicht 3", url: "" },
+        { label: "Pick Übersicht", url: "" },
+        { label: "Pick Übersicht (erX View)", url: "" },
+        { label: "Alarm", url: "" },
+        { label: "Mop Übersicht", url: "" },
+        { label: "Batch Übersicht", url: "" },
+        { label: "Schichten", url: "" },
+        { label: "Auftragsübersicht", url: "" },
+        { label: "Mop Control", url: "" },
       ],
     },
 
-    /* ------------------------------------------------------------------ */
+    /* =================================================================== */
     {
       id: "wmax",
       group: "steuerung",
@@ -68,27 +76,45 @@ const DASHBOARD_CONFIG = {
       icon: "desktop",
       type: "local",
       launch: {
-        /* Zwei Wege stehen zur Verfügung (Details im README):
+        /* mode: "file" — direkter Pfad zur EXE bzw. zur Verknüpfung.
+           Schreibweise: drei Schrägstriche, Laufwerksbuchstabe, Vorwärts-
+           schrägstriche statt Backslashes:
 
-           mode: "protocol"  — empfohlen, funktioniert in jedem Browser.
-             Einmalig wird auf dem Rechner ein Protokoll-Handler registriert,
-             z. B. wmax://start. Der Browser reicht den Aufruf an Windows
-             weiter, Windows startet das Programm.
-             target: "wmax://start"
+             file:///C:/Programme/wmax/wmax.exe
+             file:///S:/Tools/wmax/wmax.exe        (Netzlaufwerk als Buchstabe)
+             file://server/freigabe/wmax/wmax.exe  (UNC-Pfad)
 
-           mode: "file"  — direkter Pfad zur EXE bzw. Verknüpfung. Klappt nur,
-             wenn der Browser file://-Aufrufe von dieser Seite zulässt
-             (im Firmennetz per Richtlinie freischaltbar).
-             target: "file:///C:/Programme/wmax/wmax.exe"
-        */
-        mode: "protocol",
-        // → HIER DEN EXAKTEN START-LINK / PFAD ZU WMAX EINTRAGEN.
+           Damit der Browser den Aufruf zulässt, muss der Pfad einmalig per
+           Richtlinie freigegeben werden — siehe README, Abschnitt "wmax".
+
+           Alternative ohne Richtlinie: mode: "protocol" mit target
+           "wmax://start" und einmaliger Registrierung des Protokoll-Handlers. */
+        mode: "file",
+        // → HIER DEN EXAKTEN PFAD ZU WMAX EINTRAGEN.
         target: "",
-        hint: "Startpfad wird nachgetragen",
+        hint: "Pfad zur wmax.exe wird nachgetragen",
       },
     },
 
-    /* ------------------------------------------------------------------ */
+    /* =================================================================== */
+    {
+      id: "einteilung",
+      group: "steuerung",
+      accent: "blush",
+      title: "Einteilung",
+      description: "Personaleinteilung der Schicht — Bereich A oder B wählen.",
+      icon: "users",
+      type: "choice",
+      /* Jede Variante bekommt einen eigenen Button. Eine Variante kann auch
+         mehrere Tabs öffnen — dann statt `url` ein `urls`-Feld verwenden:
+           { label: "A", urls: [ { label: "…", url: "…" }, … ] } */
+      options: [
+        { label: "A", url: "" },
+        { label: "B", url: "" },
+      ],
+    },
+
+    /* =================================================================== */
     {
       id: "powerbi",
       group: "auswertung",
@@ -102,7 +128,7 @@ const DASHBOARD_CONFIG = {
       url: "",
     },
 
-    /* ------------------------------------------------------------------ */
+    /* =================================================================== */
     {
       id: "open-orders",
       group: "auftraege",
@@ -115,20 +141,59 @@ const DASHBOARD_CONFIG = {
       url: "",
     },
 
-    /* ------------------------------------------------------------------
+    /* =================================================================== */
+    {
+      id: "5s-todo",
+      group: "support",
+      accent: "apricot",
+      title: "5S ToDo",
+      description: "Offene 5S-Aufgaben im Bereich.",
+      icon: "checklist",
+      type: "link",
+      // → HIER DIE 5S-TODO-URL EINTRAGEN.
+      url: "",
+    },
+
+    /* =================================================================== */
+    {
+      id: "it-ticket",
+      group: "support",
+      accent: "lavender",
+      title: "IT-Ticket",
+      description: "Störung oder Anforderung an die IT melden.",
+      icon: "support",
+      type: "link",
+      // → HIER DIE URL DES IT-TICKETSYSTEMS EINTRAGEN.
+      url: "",
+    },
+
+    /* =================================================================== */
+    {
+      id: "jira-ticket",
+      group: "support",
+      accent: "blush",
+      title: "Jira-Ticket",
+      description: "Vorgang in Jira anlegen oder nachverfolgen.",
+      icon: "ticket",
+      type: "link",
+      // → HIER DIE JIRA-URL EINTRAGEN.
+      url: "",
+    },
+
+    /* ===================================================================
        WEITERE PUNKTE EINFACH HIER ANHÄNGEN, z. B.:
 
        {
          id: "retouren",
-         group: "auftraege",
-         accent: "apricot",
+         group: "auftraege",          // steuerung | auswertung | auftraege | support
+         accent: "apricot",           // lavender | apricot | blush
          title: "Retouren",
          description: "Bearbeitung der offenen Retouren.",
-         icon: "orders",
+         icon: "orders",              // siehe Icon-Liste in app.js
          type: "link",
          url: "https://…",
        },
-       ------------------------------------------------------------------ */
+       =================================================================== */
   ],
 
   // Abschnitte. Der Schlüssel entspricht `group` in den Kacheln.
@@ -136,5 +201,6 @@ const DASHBOARD_CONFIG = {
     steuerung: { title: "Steuerung", hint: "Systeme für die laufende Schicht" },
     auswertung: { title: "Auswertung", hint: "Kennzahlen und Reporting" },
     auftraege: { title: "Aufträge", hint: "Offene Vorgänge" },
+    support: { title: "Support & Qualität", hint: "Tickets und Standards" },
   },
 };

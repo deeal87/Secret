@@ -1,10 +1,29 @@
 # Workflow Dashboard
 
-Zentrales Dashboard für die täglichen Arbeitsabläufe: Ibis Steuerung, wmax,
-PowerBI/Performance und Open Orders — ein Klick pro Aufgabe.
+Zentrales Dashboard für die täglichen Arbeitsabläufe — ein Klick pro Aufgabe.
 
 Reine statische Seite: HTML, CSS, JavaScript. Kein Build, kein Framework, keine
 Abhängigkeiten. `index.html` im Browser öffnen genügt.
+
+## Aktueller Stand
+
+Alle Kacheln sind angelegt; es fehlen nur noch die Adressen. Was noch gebraucht
+wird:
+
+| Kachel | Was fehlt |
+| --- | --- |
+| Ibis Steuerung | 8 URLs (Pick Übersicht, Pick Übersicht erX View, Alarm, Mop Übersicht, Batch Übersicht, Schichten, Auftragsübersicht, Mop Control) |
+| wmax | `file://`-Pfad zur wmax.exe **und** die Browser-Freigabe dafür (siehe unten) |
+| Einteilung | je eine URL für A und B |
+| PowerBI / Performance | 1 URL |
+| Open Orders | 1 URL |
+| 5S ToDo | 1 URL |
+| IT-Ticket | 1 URL |
+| Jira-Ticket | 1 URL |
+
+Bis eine Adresse eingetragen ist, zeigt die Kachel **„Link ausstehend“** und
+der Button bleibt inaktiv — das Dashboard ist also schon jetzt benutzbar und
+wächst Stück für Stück mit.
 
 ---
 
@@ -15,17 +34,27 @@ Am Markup oder an `app.js` muss dafür nichts geändert werden.
 
 ### Ibis Steuerung (mehrere Tabs gleichzeitig)
 
+Die acht Ansichten sind bereits angelegt — es fehlen nur noch die Adressen:
+
 ```js
 urls: [
-  { label: "Übersicht",  url: "https://ibis.intern/uebersicht" },
-  { label: "Auslastung", url: "https://ibis.intern/auslastung" },
-  { label: "Störungen",  url: "https://ibis.intern/stoerungen" },
+  { label: "Pick Übersicht",           url: "" },
+  { label: "Pick Übersicht (erX View)", url: "" },
+  { label: "Alarm",                    url: "" },
+  { label: "Mop Übersicht",            url: "" },
+  { label: "Batch Übersicht",          url: "" },
+  { label: "Schichten",                url: "" },
+  { label: "Auftragsübersicht",        url: "" },
+  { label: "Mop Control",              url: "" },
 ],
 ```
 
-Beliebig viele Einträge möglich — jede Zeile wird ein eigener Tab, in genau
-dieser Reihenfolge. Neben „Alle Tabs öffnen“ bekommt jede Ansicht zusätzlich
-einen eigenen Button, falls mal nur eine gebraucht wird.
+Jede Zeile wird ein eigener Tab, in genau dieser Reihenfolge. Weitere Ansichten
+einfach als neue Zeile anhängen — die Kachel zählt automatisch mit („8 Tabs“).
+
+Neben „Alle Tabs öffnen“ liegt unter **Einzeln öffnen** je Ansicht ein eigener
+Button, falls mal nur eine gebraucht wird. Ab vier Ansichten klappt diese Liste
+zu, damit die Kachel kompakt bleibt.
 
 **Popups einmalig erlauben:** Beim ersten Klick blockiert der Browser
 möglicherweise alle Tabs bis auf den ersten. In der Adressleiste erscheint ein
@@ -35,12 +64,30 @@ blockierten Ziele als Einzel-Links an, damit niemand hängen bleibt.
 
 ### wmax (lokal auf dem Rechner starten)
 
-Ein Browser darf aus Sicherheitsgründen keine `.exe` direkt starten. Es gibt
-zwei gangbare Wege — beide werden unterstützt:
+Eingestellt auf `file://`, wie besprochen. Es fehlt nur der Pfad:
 
-**Weg 1 — Protokoll-Handler (empfohlen, funktioniert in jedem Browser)**
+```js
+launch: { mode: "file", target: "file:///C:/Programme/wmax/wmax.exe" },
+```
 
-Einmalig auf dem Rechner registrieren, z. B. per `.reg`-Datei:
+Schreibweise: **drei** Schrägstriche, danach Laufwerksbuchstabe und
+Vorwärtsschrägstriche statt Backslashes.
+
+```
+file:///C:/Programme/wmax/wmax.exe      lokale Installation
+file:///S:/Tools/wmax/wmax.exe          Netzlaufwerk als Laufwerksbuchstabe
+file://server/freigabe/wmax/wmax.exe    UNC-Pfad
+```
+
+**Einmalige Freigabe nötig.** Browser blockieren `file://`-Aufrufe von einer
+Seite aus standardmäßig — ohne Freigabe passiert beim Klick schlicht nichts.
+In einer verwalteten Umgebung gibt die IT das per Richtlinie frei
+(Chrome/Edge: `URLAllowlist` mit `file:///C:/Programme/wmax/*`). Das ist ein
+Punkt fürs IT-Ticket, bevor die Kachel im Alltag genutzt wird.
+
+**Falls die Freigabe nicht kommt**, gibt es einen Weg ohne Richtlinie: einen
+Protokoll-Handler einmalig registrieren und in `config.js` auf
+`mode: "protocol"` umstellen.
 
 ```reg
 Windows Registry Editor Version 5.00
@@ -53,32 +100,45 @@ Windows Registry Editor Version 5.00
 @="\"C:\\Programme\\wmax\\wmax.exe\" \"%1\""
 ```
 
-Danach in `config.js`:
-
 ```js
 launch: { mode: "protocol", target: "wmax://start" },
 ```
 
-Der Pfad in der `.reg` muss auf die echte wmax-Installation zeigen. Ausgerollt
-wird die Datei am besten zentral über die Softwareverteilung/Gruppenrichtlinie.
+Der Pfad in der `.reg` muss auf die echte wmax-Installation zeigen; verteilt
+wird sie am besten zentral über die Softwareverteilung.
 
-**Weg 2 — direkter Dateipfad**
+In beiden Fällen hat die Kachel zusätzlich einen Button „Pfad kopieren“: der
+Startpfad landet in der Zwischenablage und lässt sich in *Ausführen* einfügen.
+
+### Einteilung (Auswahl zwischen A und B)
+
+Kacheltyp `choice` — jede Variante bekommt einen eigenen, gleich breiten
+Button:
 
 ```js
-launch: { mode: "file", target: "file:///C:/Programme/wmax/wmax.exe" },
+type: "choice",
+options: [
+  { label: "A", url: "" },
+  { label: "B", url: "" },
+],
 ```
 
-Funktioniert nur, wenn der Browser `file://`-Aufrufe von dieser Seite aus
-zulässt. In verwalteten Umgebungen lässt sich das per Richtlinie freigeben
-(Chrome/Edge: `URLAllowlist`). Ohne diese Freigabe passiert beim Klick nichts —
-dann Weg 1 nehmen.
+Varianten ohne Adresse bleiben inaktiv, die übrigen funktionieren schon —
+A kann also live gehen, während B noch fehlt. Weitere Varianten (C, D …) sind
+einfach weitere Zeilen. Soll eine Variante mehrere Tabs öffnen, statt `url`
+ein `urls`-Feld verwenden:
 
-Zur Überbrückung hat die Kachel einen Button „Pfad kopieren“: der Startpfad
-landet in der Zwischenablage und kann in *Ausführen* eingefügt werden.
+```js
+{ label: "A", urls: [
+    { label: "Einteilung A – Übersicht", url: "https://…" },
+    { label: "Einteilung A – Details",   url: "https://…" },
+] },
+```
 
-### PowerBI / Performance, Open Orders und weitere Punkte
+### Einzelne Ziele
 
-Einzelnes Ziel, ein Feld:
+PowerBI/Performance, Open Orders, 5S ToDo, IT-Ticket und Jira-Ticket brauchen
+jeweils nur ein Feld:
 
 ```js
 url: "https://app.powerbi.com/…",
@@ -89,15 +149,18 @@ Neue Punkte werden einfach an `tiles` angehängt:
 ```js
 {
   id: "retouren",
-  group: "auftraege",          // steuerung | auswertung | auftraege
-  accent: "apricot",           // lavender | apricot | blush
+  group: "auftraege",   // steuerung | auswertung | auftraege | support
+  accent: "apricot",    // lavender | apricot | blush
   title: "Retouren",
   description: "Bearbeitung der offenen Retouren.",
-  icon: "orders",              // grid | desktop | chart | orders
+  icon: "orders",       // grid desktop users chart orders checklist support ticket
   type: "link",
   url: "https://…",
 },
 ```
+
+Ein neuer Abschnitt entsteht, indem in `groups` ein Schlüssel ergänzt und in
+`nav` ein Navigationspunkt darauf gesetzt wird.
 
 Solange eine Adresse leer ist, zeigt die Kachel automatisch **„Link
 ausstehend“** und der Button bleibt inaktiv. Es muss also nichts
