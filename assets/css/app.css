@@ -7,9 +7,17 @@
 *::before,
 *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  background: var(--rc-surface-2);
+}
 
 body {
+  /* position + z-index erzeugen einen eigenen Stapelkontext. Ohne ihn läge
+     die Dekorebene unten hinter dem Body-Hintergrund und bliebe unsichtbar. */
+  position: relative;
+  z-index: 0;
   margin: 0;
   background: var(--rc-surface-2);
   color: var(--rc-ink-2);
@@ -17,6 +25,17 @@ body {
   font-size: var(--rc-fs-base);
   line-height: var(--rc-lh-base);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Hintergrundebene: im hellen Auftritt leer, im Dark Mode das Raster mit den
+   beiden weichen Lichtquellen aus der Vorlage. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--rc-page-decor);
 }
 
 h1, h2, h3 {
@@ -50,24 +69,27 @@ button { font: inherit; }
   top: 0;
   z-index: 100;
   padding: 14px 24px;
-  background: var(--rc-red);
-  color: #fff;
+  background: var(--rc-primary);
+  color: var(--rc-primary-ink);
   font-weight: 600;
   border-radius: 0 0 var(--rc-radius-sm) 0;
 }
 .skip-link:focus { left: 0; }
 
 /* ============================ Header =====================================
-   Aufbau wie auf redcare-pharmacy.com: weiße, luftige Kopfzeile, Logo links,
+   Aufbau wie auf redcare-pharmacy.com: luftige Kopfzeile, Logo links,
    Navigation rechts, auf schmalen Bildschirmen ein Burger-Menü. Bewusst ohne
-   dunkle Servicezeile — der Auftritt bleibt durchgehend hell.
+   dunkle Servicezeile. Im Dark Mode wird die Fläche durchscheinend und legt
+   sich mit Weichzeichner über das Raster.
    ========================================================================= */
 
 .site-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: var(--rc-surface);
+  background: var(--rc-header-bg);
+  backdrop-filter: var(--rc-backdrop);
+  -webkit-backdrop-filter: var(--rc-backdrop);
   border-bottom: 1px solid var(--rc-line);
 }
 
@@ -93,6 +115,7 @@ button { font: inherit; }
   width: 34px;
   height: 34px;
   color: var(--rc-red);
+  filter: var(--rc-glow-mark);
 }
 
 .brand__type { display: block; }
@@ -154,6 +177,7 @@ button { font: inherit; }
   height: 3px;
   border-radius: var(--rc-radius-pill);
   background: var(--rc-red);
+  box-shadow: var(--rc-glow-nav);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--rc-transition);
@@ -183,6 +207,27 @@ button { font: inherit; }
 }
 .nav-toggle svg { width: 26px; height: 26px; stroke-width: 2; }
 
+/* Umschalter hell/dunkel */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--rc-line);
+  border-radius: var(--rc-radius-pill);
+  background: transparent;
+  color: var(--rc-ink-2);
+  cursor: pointer;
+  transition: color var(--rc-transition), border-color var(--rc-transition),
+    box-shadow var(--rc-transition);
+}
+.icon-btn svg { width: 19px; height: 19px; }
+.icon-btn:hover {
+  color: var(--rc-red);
+  border-color: var(--rc-red);
+  box-shadow: var(--rc-glow-nav);
+}
+
 .clock {
   font-size: var(--rc-fs-sm);
   font-variant-numeric: tabular-nums;
@@ -193,7 +238,7 @@ button { font: inherit; }
 /* ============================ Hero / Seitenkopf ========================== */
 
 .hero {
-  background: var(--rc-surface);
+  background: var(--rc-hero-bg);
   padding: 56px 0 64px;
 }
 
@@ -207,7 +252,12 @@ button { font: inherit; }
   color: var(--rc-red);
 }
 
-.hero h1 { font-size: var(--rc-fs-hero); font-weight: 600; }
+.hero h1 {
+  font-size: var(--rc-fs-hero);
+  font-weight: 600;
+  color: var(--rc-title);
+  text-shadow: var(--rc-glow-title);
+}
 
 .hero__lead {
   max-width: 60ch;
@@ -230,7 +280,12 @@ button { font: inherit; }
   margin-bottom: 24px;
 }
 
-.section__head h2 { font-size: var(--rc-fs-h2); font-weight: 600; }
+.section__head h2 {
+  font-size: var(--rc-fs-h2);
+  font-weight: 600;
+  color: var(--rc-title);
+  text-shadow: var(--rc-glow-title);
+}
 .section__hint { margin: 0; font-size: var(--rc-fs-sm); color: var(--rc-ink-3); }
 
 .grid {
@@ -244,17 +299,18 @@ button { font: inherit; }
   flex-direction: column;
   min-height: 100%;
   padding: 28px;
-  background: var(--rc-surface);
+  background: var(--rc-card-bg);
   border: 1px solid var(--rc-line);
   border-radius: var(--rc-radius-lg);
+  box-shadow: var(--rc-glow-card);
   transition: box-shadow var(--rc-transition), transform var(--rc-transition),
     border-color var(--rc-transition);
 }
 
 .card:hover {
   transform: translateY(-3px);
-  border-color: transparent;
-  box-shadow: var(--rc-shadow-lg);
+  border-color: var(--rc-line-strong);
+  box-shadow: var(--rc-glow-card-hover);
 }
 
 .card__top {
@@ -274,7 +330,8 @@ button { font: inherit; }
   height: 56px;
   border-radius: var(--rc-radius);
   background: var(--accent, var(--rc-blush));
-  color: var(--rc-red);
+  color: var(--accent-ink, var(--rc-red));
+  box-shadow: var(--rc-glow-icon);
 }
 .card__icon svg { width: 26px; height: 26px; }
 
@@ -316,7 +373,8 @@ button { font: inherit; }
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 6px 14px;
+  padding: 5px 13px;
+  border: 1px solid var(--rc-badge-border);
   border-radius: var(--rc-radius-pill);
   font-size: var(--rc-fs-xs);
   font-weight: 600;
@@ -325,8 +383,16 @@ button { font: inherit; }
   white-space: nowrap;
 }
 .badge--ready { background: var(--rc-ok-soft); color: var(--rc-ok); }
-.badge--pending { background: var(--rc-apricot); color: var(--rc-warn); }
+.badge--pending {
+  background: var(--rc-warn-soft);
+  color: var(--rc-warn);
+  box-shadow: var(--rc-glow-badge);
+}
 .badge--count { background: var(--rc-blush); color: var(--rc-red); }
+:root[data-theme="dark"] .badge--count {
+  background: rgba(245, 61, 174, 0.16);
+  color: #ff9bd8;
+}
 
 /* --- Buttons ------------------------------------------------------------
    Vollständige Pillen wie auf der Website. Primär = Signalrot,
@@ -349,8 +415,12 @@ button { font: inherit; }
 
 .btn svg { width: 17px; height: 17px; flex-shrink: 0; }
 
-.btn--primary { background: var(--rc-red); color: #fff; }
-.btn--primary:hover { background: var(--rc-red-hover); }
+.btn--primary {
+  background: var(--rc-primary);
+  color: var(--rc-primary-ink);
+  box-shadow: var(--rc-glow-primary);
+}
+.btn--primary:hover { background: var(--rc-primary-hover); }
 
 .btn--soft {
   background: var(--accent, var(--rc-apricot));
@@ -368,7 +438,7 @@ button { font: inherit; }
 .btn--small { padding: 10px 18px; font-size: var(--rc-fs-xs); }
 
 .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
-.btn[disabled]:hover { background: var(--rc-red); }
+.btn[disabled]:hover { background: var(--rc-primary); }
 
 /* --- Auswahl-Kachel (Einteilung A/B) -------------------------------------
    Gleichwertige Varianten nebeneinander, beide gleich breit. */
@@ -435,10 +505,11 @@ button { font: inherit; }
   gap: 16px;
   padding: 18px 22px;
   margin-bottom: 8px;
-  background: var(--rc-apricot);
+  background: var(--rc-notice-bg);
+  border: 1px solid var(--rc-notice-border);
   border-radius: var(--rc-radius);
   font-size: var(--rc-fs-sm);
-  color: var(--rc-ink);
+  color: var(--rc-notice-ink);
 }
 .notice[hidden] { display: none; }
 .notice p { margin: 0 0 6px; }
@@ -449,11 +520,11 @@ button { font: inherit; }
   padding: 4px 10px;
   border: 0;
   border-radius: var(--rc-radius-pill);
-  background: rgba(27, 28, 27, 0.08);
-  color: var(--rc-ink);
+  background: var(--rc-overlay);
+  color: inherit;
   cursor: pointer;
 }
-.notice__close:hover { background: rgba(27, 28, 27, 0.16); }
+.notice__close:hover { background: var(--rc-overlay-strong); }
 
 /* ============================ Toast ====================================== */
 
@@ -470,14 +541,17 @@ button { font: inherit; }
 
 .toast {
   padding: 15px 20px;
-  background: var(--rc-ink);
-  color: #fff;
+  background: var(--rc-toast-bg);
+  color: var(--rc-toast-ink);
+  border: 1px solid var(--rc-line);
+  backdrop-filter: var(--rc-backdrop);
+  -webkit-backdrop-filter: var(--rc-backdrop);
   border-radius: var(--rc-radius);
   box-shadow: var(--rc-shadow-lg);
   font-size: var(--rc-fs-sm);
   animation: toast-in 200ms ease-out;
 }
-.toast--error { background: var(--rc-red); }
+.toast--error { background: var(--rc-primary); color: var(--rc-primary-ink); }
 
 @keyframes toast-in {
   from { opacity: 0; transform: translateY(10px); }

@@ -1,20 +1,23 @@
 /* ==========================================================================
-   theme.css — Marken-Tokens (Redcare Corporate Design)
+   theme.css — Marken-Tokens (Redcare Corporate Design + Neon Dark Mode)
    --------------------------------------------------------------------------
    Alle Farben, Schriften, Radien und Schatten des Dashboards stehen hier.
    Wer das Branding nachschärfen will, ändert ausschließlich diese Datei.
 
-   HERKUNFT DER WERTE
-   Die Farbwerte sind pixelgenau aus redcare-pharmacy.com abgenommen
-   (Screenshot der mobilen Startseite) — sie sind keine Schätzung:
+   Zwei Erscheinungsbilder:
 
-     Signalrot        #D92F3C   Logo, Wortmarke, Icons
-     Seitenhintergrund#FCF9F9   warmes Off-White
-     Header           #FFFFFF
-     Text             #1B1C1B
-     Apricot          #F6D2BF   Flächen-Akzent (Buttons/Kacheln auf der Website)
-     Lavendel         #D2CFFB   Flächen-Akzent
-     Blush            #FCEEE9   Flächen-Akzent
+   HELL  — das Corporate Design von redcare-pharmacy.com. Farbwerte pixelgenau
+           aus der Seite abgenommen:
+             Signalrot #D92F3C · Text #1B1C1B · Hintergrund #FCF9F9
+             Apricot #F6D2BF · Lavendel #D2CFFB · Blush #FCEEE9
+
+   DUNKEL— der Neon-Look aus der Vorlage. Ebenfalls aus dem Bild abgenommen:
+             Cyan-Überschriften #7BEDF7 · Magenta-Aktionen #F53DAE
+             Logo-Pink #F65E85 · Grundton #03060F · Rasterlinien #2E4072
+             Icon-Flächen: Indigo #2E275A · Rose #582838 · Pflaume #4B2B40
+
+   Umgeschaltet wird über data-theme am <html>-Element. Die Systemeinstellung
+   entscheidet, bis jemand im Header aktiv umschaltet (siehe app.js).
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -22,7 +25,6 @@
    Redcare nutzt eine geometrische Grotesk mit einstöckigem „a" (Poppins-Nähe).
    Die Datei liegt der Umgebung hier nicht bei; zum exakten Angleichen die
    Schriftdateien nach assets/fonts/ legen und den Block unten aktivieren.
-   Bis dahin greift die Fallback-Kette — geometrisch, gleiche Anmutung.
 
    @font-face {
      font-family: "Redcare Sans";
@@ -40,9 +42,15 @@
 
 :root {
   /* --- Markenfarben ------------------------------------------------------ */
-  --rc-red: #d92f3c;          /* Signalfarbe: Logo, Primärbuttons, Akzente */
-  --rc-red-hover: #b8232f;    /* Hover-/Active-Zustand */
+  --rc-red: #d92f3c;          /* Signalfarbe: Logo, Akzente */
+  --rc-red-hover: #b8232f;
   --rc-red-ring: rgba(217, 47, 60, 0.3);
+
+  /* Primäraktion — im hellen Auftritt identisch mit der Signalfarbe,
+     im Dark Mode das Neon-Magenta der Vorlage. */
+  --rc-primary: var(--rc-red);
+  --rc-primary-hover: var(--rc-red-hover);
+  --rc-primary-ink: #ffffff;
 
   /* --- Pastellflächen (Kachelmosaik der Website) ------------------------- */
   --rc-apricot: #f6d2bf;
@@ -57,16 +65,45 @@
   --rc-ink-2: #4a4a48;        /* Fließtext */
   --rc-ink-3: #7d7b78;        /* Sekundärtext, Meta-Angaben */
   --rc-line: #ece7e5;         /* Trennlinien, Rahmen */
-  --rc-line-strong: #ddd5d1;  /* Rahmen bei Hover */
-  --rc-surface: #ffffff;      /* Karten, Header */
+  --rc-line-strong: #ddd5d1;
+  --rc-surface: #ffffff;      /* Karten */
   --rc-surface-2: #fcf9f9;    /* Seitenhintergrund */
-  --rc-surface-3: #f7f2f0;    /* Eingelassene Flächen */
+  --rc-surface-3: #f7f2f0;    /* Eingelassene Flächen (Meta-Feld) */
+
+  --rc-header-bg: var(--rc-surface);
+  --rc-hero-bg: var(--rc-surface);
+  --rc-card-bg: var(--rc-surface);
+  --rc-title: var(--rc-ink);  /* Seiten- und Abschnittsüberschriften */
 
   /* --- Statusfarben ------------------------------------------------------ */
   --rc-ok: #1c7a56;
   --rc-ok-soft: #e6f3ee;
   --rc-warn: #9a5b12;
   --rc-warn-soft: var(--rc-apricot);
+  --rc-badge-border: transparent;
+
+  /* --- Leuchteffekte -----------------------------------------------------
+     Im hellen Auftritt bewusst aus — dort arbeitet das Design flächig. */
+  --rc-glow-title: none;
+  --rc-glow-primary: none;
+  --rc-glow-icon: none;
+  --rc-glow-badge: none;
+  --rc-glow-nav: none;
+  --rc-glow-mark: none;
+  --rc-backdrop: none;
+  --rc-page-decor: none;
+  /* Kartenschatten: hell dezent, dunkel als Leuchtkante */
+  --rc-glow-card: var(--rc-shadow-sm);
+  --rc-glow-card-hover: var(--rc-shadow-lg);
+
+  /* --- Einzelne Bauteile -------------------------------------------------- */
+  --rc-toast-bg: var(--rc-ink);
+  --rc-toast-ink: #ffffff;
+  --rc-notice-bg: var(--rc-apricot);
+  --rc-notice-ink: var(--rc-ink);
+  --rc-notice-border: transparent;
+  --rc-overlay: rgba(27, 28, 27, 0.08);
+  --rc-overlay-strong: rgba(27, 28, 27, 0.16);
 
   /* --- Typografie -------------------------------------------------------- */
   --rc-font: "Redcare Sans", "Poppins", "Century Gothic", "Avenir Next",
@@ -82,31 +119,159 @@
 
   --rc-lh-tight: 1.15;
   --rc-lh-base: 1.6;
-  --rc-tracking-eyebrow: 0.14em;   /* wie „PHARMACY" in der Wortmarke */
+  --rc-tracking-eyebrow: 0.14em;
 
   /* --- Layout ------------------------------------------------------------ */
   --rc-container: 1200px;
   --rc-gutter: 24px;
 
-  /* Sehr weiche Rundungen — prägendes Merkmal des Auftritts:
-     Buttons sind vollständige Pillen, Kacheln großzügig gerundet. */
+  /* Sehr weiche Rundungen — prägendes Merkmal beider Auftritte. */
   --rc-radius-sm: 12px;
   --rc-radius: 20px;
   --rc-radius-lg: 28px;
   --rc-radius-pill: 999px;
 
-  /* --- Elevation ---------------------------------------------------------
-     Der Auftritt arbeitet fast schattenfrei und flächig. Schatten daher
-     nur sehr zurückhaltend. */
+  /* --- Elevation --------------------------------------------------------- */
   --rc-shadow-sm: 0 1px 2px rgba(27, 28, 27, 0.04);
   --rc-shadow: 0 6px 20px rgba(27, 28, 27, 0.06);
   --rc-shadow-lg: 0 14px 34px rgba(27, 28, 27, 0.1);
 
   --rc-transition: 180ms cubic-bezier(0.2, 0, 0.2, 1);
+
+  color-scheme: light;
 }
 
 /* Akzentklassen für Kacheln — entsprechen dem Farbmosaik der Website. */
-.accent-lavender { --accent: var(--rc-lavender); --accent-deep: var(--rc-lavender-deep); }
-.accent-apricot  { --accent: var(--rc-apricot);  --accent-deep: var(--rc-apricot-deep); }
-.accent-blush    { --accent: var(--rc-blush);    --accent-deep: var(--rc-blush-deep); }
-.accent-red      { --accent: var(--rc-blush);    --accent-deep: var(--rc-red); }
+.accent-lavender {
+  --accent: var(--rc-lavender);
+  --accent-deep: var(--rc-lavender-deep);
+  --accent-ink: var(--rc-red);
+}
+.accent-apricot {
+  --accent: var(--rc-apricot);
+  --accent-deep: var(--rc-apricot-deep);
+  --accent-ink: var(--rc-red);
+}
+.accent-blush {
+  --accent: var(--rc-blush);
+  --accent-deep: var(--rc-blush-deep);
+  --accent-ink: var(--rc-red);
+}
+
+/* ==========================================================================
+   DARK MODE — Neon-Variante nach Vorlage
+   --------------------------------------------------------------------------
+   Nur Token-Werte werden getauscht; Aufbau, Abstände und Rundungen bleiben
+   identisch zum hellen Auftritt. app.js setzt data-theme vor dem ersten
+   Bildaufbau, deshalb genügt hier ein einziger Block ohne Medienabfrage.
+   ========================================================================== */
+
+:root[data-theme="dark"] {
+  /* Marke bleibt erkennbar — im Neon-Look als helles Pink (gemessen #F65E85) */
+  --rc-red: #ff5c86;
+  --rc-red-hover: #ff85a4;
+  --rc-red-ring: rgba(255, 92, 134, 0.45);
+
+  /* Primäraktion: das Magenta der Vorlage */
+  --rc-primary: #f53dae;
+  --rc-primary-hover: #ff62c2;
+  --rc-primary-ink: #fff4fb;
+
+  /* Cyan der Überschriften */
+  --rc-cyan: #7bedf7;
+  --rc-title: var(--rc-cyan);
+
+  /* Text: leicht cyanstichiges Weiß statt neutralem Grau */
+  --rc-ink: #e8f7ff;
+  --rc-ink-2: #b3d8e8;
+  --rc-ink-3: #7fa2b8;
+
+  /* Flächen: fast schwarzes Blau, Karten leicht durchscheinend */
+  --rc-surface-2: #03060f;
+  --rc-surface: rgba(8, 18, 38, 0.62);
+  --rc-surface-3: rgba(31, 41, 113, 0.38);
+  --rc-card-bg: linear-gradient(
+    160deg,
+    rgba(16, 34, 70, 0.8) 0%,
+    rgba(6, 14, 34, 0.68) 100%
+  );
+  --rc-header-bg: rgba(3, 8, 20, 0.78);
+  --rc-hero-bg: transparent;
+
+  --rc-line: rgba(110, 175, 240, 0.38);
+  --rc-line-strong: rgba(123, 237, 247, 0.6);
+
+  /* Status */
+  --rc-ok: #5ce6bd;
+  --rc-ok-soft: rgba(24, 92, 82, 0.35);
+  --rc-warn: #ffc46b;
+  --rc-warn-soft: rgba(92, 51, 36, 0.45);
+  --rc-badge-border: currentColor;
+
+  /* Leuchteffekte */
+  --rc-glow-title: 0 0 22px rgba(123, 237, 247, 0.45);
+  --rc-glow-primary: 0 0 20px rgba(245, 61, 174, 0.55),
+    0 0 44px rgba(245, 61, 174, 0.25);
+  --rc-glow-card: 0 0 0 1px rgba(88, 148, 224, 0.16),
+    0 0 28px rgba(38, 96, 190, 0.18), 0 14px 40px rgba(0, 0, 0, 0.55);
+  --rc-glow-card-hover: 0 0 0 1px rgba(123, 237, 247, 0.4),
+    0 0 34px rgba(60, 140, 235, 0.3), 0 20px 48px rgba(0, 0, 0, 0.6);
+  --rc-glow-icon: 0 0 18px rgba(120, 140, 255, 0.3);
+  --rc-glow-badge: 0 0 14px rgba(255, 196, 107, 0.25);
+  --rc-glow-nav: 0 0 12px rgba(255, 92, 134, 0.7);
+  --rc-glow-mark: drop-shadow(0 0 8px rgba(255, 92, 134, 0.55));
+  --rc-backdrop: blur(14px) saturate(140%);
+
+  /* Einzelne Bauteile */
+  --rc-toast-bg: rgba(10, 20, 42, 0.95);
+  --rc-toast-ink: #e8f7ff;
+  --rc-notice-bg: rgba(92, 51, 36, 0.4);
+  --rc-notice-ink: #ffdca8;
+  --rc-notice-border: rgba(255, 196, 107, 0.45);
+  --rc-overlay: rgba(232, 247, 255, 0.12);
+  --rc-overlay-strong: rgba(232, 247, 255, 0.22);
+
+  /* Hintergrund: Raster plus zwei weiche Lichtquellen */
+  --rc-page-decor: radial-gradient(
+      1000px 700px at 16% -8%,
+      rgba(30, 92, 205, 0.42),
+      transparent 68%
+    ),
+    radial-gradient(
+      820px 620px at 90% 24%,
+      rgba(184, 44, 158, 0.3),
+      transparent 68%
+    ),
+    radial-gradient(
+      700px 500px at 50% 105%,
+      rgba(28, 86, 190, 0.24),
+      transparent 70%
+    ),
+    linear-gradient(rgba(72, 112, 194, 0.3) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(72, 112, 194, 0.3) 1px, transparent 1px) 0 0 /
+      56px 56px;
+
+  --rc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --rc-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  --rc-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.6);
+
+  color-scheme: dark;
+}
+
+/* Icon-Flächen im Dark Mode: gesättigte, tiefe Töne mit hellem Glyph —
+   die Farbfamilien des hellen Auftritts bleiben unterscheidbar. */
+:root[data-theme="dark"] .accent-lavender {
+  --accent: rgba(46, 39, 90, 0.9);
+  --accent-deep: #3a3178;
+  --accent-ink: #a9b0ff;
+}
+:root[data-theme="dark"] .accent-apricot {
+  --accent: rgba(88, 40, 56, 0.9);
+  --accent-deep: #74334a;
+  --accent-ink: #ff8fae;
+}
+:root[data-theme="dark"] .accent-blush {
+  --accent: rgba(75, 43, 64, 0.9);
+  --accent-deep: #64395a;
+  --accent-ink: #ff9bd8;
+}

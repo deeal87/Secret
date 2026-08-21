@@ -29,6 +29,9 @@
     play: "M6 3l14 9-14 9z",
     copy: "M9 9h11v11H9zM5 15V4h11",
     menu: "M4 7h16M4 12h16M4 17h16",
+    sun:
+      "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+    moon: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
   };
 
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -454,6 +457,67 @@
     });
   }
 
+  /* ---------------------------------------------------- Hell / Dunkel */
+
+  /**
+   * Umschalter für das Erscheinungsbild. Ohne gespeicherte Wahl folgt das
+   * Dashboard dem Betriebssystem und reagiert auch auf spätere Wechsel; nach
+   * einem Klick gilt die getroffene Wahl dauerhaft.
+   *
+   * Das Attribut data-theme selbst setzt bereits der kleine Vorab-Schnipsel
+   * im <head> — hier geht es nur noch um Knopf und Speicherung.
+   */
+  function initThemeToggle() {
+    var button = document.getElementById("theme-toggle");
+    var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+    function stored() {
+      try {
+        return window.localStorage.getItem("rc-theme");
+      } catch (err) {
+        return null; // im Firmenprofil kann der Speicher gesperrt sein
+      }
+    }
+
+    function apply(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      var toDark = theme !== "dark";
+      button.textContent = "";
+      button.appendChild(icon(toDark ? "moon" : "sun"));
+      button.setAttribute(
+        "aria-label",
+        toDark
+          ? "Dunkles Erscheinungsbild einschalten"
+          : "Helles Erscheinungsbild einschalten"
+      );
+    }
+
+    apply(document.documentElement.getAttribute("data-theme") || "light");
+
+    button.addEventListener("click", function () {
+      var next =
+        document.documentElement.getAttribute("data-theme") === "dark"
+          ? "light"
+          : "dark";
+      apply(next);
+      try {
+        window.localStorage.setItem("rc-theme", next);
+      } catch (err) {
+        /* nicht kritisch — die Wahl gilt dann nur für diese Sitzung */
+      }
+    });
+
+    // Systemwechsel nur übernehmen, solange niemand aktiv umgeschaltet hat.
+    var onSystemChange = function (event) {
+      if (!stored()) apply(event.matches ? "dark" : "light");
+    };
+    if (systemDark.addEventListener) {
+      systemDark.addEventListener("change", onSystemChange);
+    } else if (systemDark.addListener) {
+      systemDark.addListener(onSystemChange); // ältere Browser
+    }
+  }
+
   function startClock() {
     var out = document.getElementById("clock");
     function tick() {
@@ -485,5 +549,6 @@
   buildNav();
   buildSections();
   initNavToggle();
+  initThemeToggle();
   startClock();
 })();

@@ -170,8 +170,17 @@ auskommentiert oder entfernt werden, bis die restlichen Links da sind.
 
 ## Design
 
-Der Auftritt folgt dem Corporate Design von redcare-pharmacy.com. Die Farbwerte
-sind pixelgenau aus der Seite abgenommen, nicht geschätzt:
+Es gibt zwei Erscheinungsbilder. Umgeschaltet wird über den Knopf rechts im
+Header; ohne aktive Wahl folgt das Dashboard der Einstellung des
+Betriebssystems und reagiert auch auf spätere Wechsel. Nach einem Klick gilt
+die getroffene Wahl dauerhaft (gespeichert im Browser des Arbeitsplatzes,
+nicht in der Konfiguration). Lässt eine Richtlinie den Browserspeicher nicht
+zu, gilt die Wahl nur für die laufende Sitzung — sonst ändert sich nichts.
+
+### Hell — Corporate Design
+
+Folgt redcare-pharmacy.com. Die Farbwerte sind pixelgenau aus der Seite
+abgenommen, nicht geschätzt:
 
 | Rolle              | Wert      |
 | ------------------ | --------- |
@@ -189,8 +198,28 @@ Akzent, viel Weißraum, fast keine Schatten. Der Header ist wie im Original
 aufgebaut — weiße Fläche, Bildmarke plus Wortmarke mit gesperrtem Zusatz links,
 Navigation rechts, Burger-Menü auf schmalen Bildschirmen.
 
-**Alle Werte stehen ausschließlich in `assets/css/theme.css`.** Wer etwas am
-Branding ändert, ändert nur diese Datei — das ganze Dashboard zieht mit.
+### Dunkel — Neon
+
+Ebenfalls aus der Vorlage abgemessen:
+
+| Rolle | Wert |
+| --- | --- |
+| Überschriften (Cyan) | `#7BEDF7` |
+| Aktionen (Magenta) | `#F53DAE` |
+| Marke / Logo | `#FF5C86` |
+| Grundton | `#03060F` |
+| Rasterlinien | `#4870C2` |
+| Icon-Flächen | Indigo `#2E275A` · Rose `#582838` · Pflaume `#4B2B40` |
+
+Aufbau, Abstände und Rundungen bleiben identisch — getauscht werden nur
+Farbwerte und die Leuchteffekte. Hintergrundraster und die beiden weichen
+Lichtquellen liegen in einer eigenen Ebene hinter dem Inhalt und bleiben beim
+Scrollen stehen. Die drei Icon-Farbfamilien des hellen Auftritts bleiben auch
+im Dunkeln unterscheidbar, nur eben als tiefe, gesättigte Töne.
+
+**Alle Werte beider Erscheinungsbilder stehen ausschließlich in
+`assets/css/theme.css`.** Wer etwas am Branding ändert, ändert nur diese
+Datei — das ganze Dashboard zieht mit.
 
 ### Hausschrift nachrüsten
 
@@ -221,8 +250,9 @@ eine der beiden Varianten sinnvoller:
 * **Interner Webserver** — Ordner ausliefern und als Startseite setzen. Nötig,
   falls später Funktionen dazukommen, die `file://` nicht erlaubt.
 
-Getestet in Chromium (Desktop und mobile Breite), keine JavaScript-Fehler,
-kein horizontales Scrollen.
+Getestet in Chromium, hell und dunkel, Desktop- und Handybreite, über
+`file://` und über einen Webserver: keine JavaScript-Fehler, kein
+horizontales Scrollen, Umschalter und Speicherung funktionieren.
 
 ---
 
