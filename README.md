@@ -7,22 +7,20 @@ Abhängigkeiten. `index.html` im Browser öffnen genügt.
 
 ## Aktueller Stand
 
-Alle Kacheln sind angelegt; es fehlen nur noch die Adressen. Was noch gebraucht
-wird:
+Zwölf Kacheln in fünf Abschnitten:
 
-| Kachel | Stand |
+| Abschnitt | Kacheln |
 | --- | --- |
-| Ibis Steuerung | 8 von 9 Ansichten — **Auftragsübersicht** fehlt noch |
-| wmax | Startbefehl eingetragen; Protokoll-Handler muss noch verteilt werden (siehe unten) |
-| Einteilung | eingetragen (`X:\Logistik\Pick\…\Pick_Planung.html`) |
-| PowerBI / Performance | eingetragen |
-| Open Orders | eingetragen |
-| 5S ToDo | eingetragen |
-| IT-Ticket | eingetragen |
-| Jira-Ticket | eingetragen |
+| Steuerung | Ibis Steuerung · wmax · Einteilung · Einteilungs-Monitor |
+| Auswertung | PowerBI / Performance |
+| Aufträge | Open Orders |
+| Support & Qualität | 5S ToDo · IT-Ticket · Jira-Ticket · Workday |
+| Schulung & Nachschlagen | GDP Training · Pick SOP |
 
-Offen ist damit nur noch die **Auftragsübersicht** — plus die einmalige
-IT-Einrichtung für wmax.
+Alle Kacheln sind mit Adressen belegt. Offen sind nur noch zwei Punkte:
+
+* die **Auftragsübersicht** bei Ibis (deshalb steht dort „8 Tabs", nicht 9),
+* die einmalige IT-Einrichtung für **wmax** (siehe unten).
 
 Bis eine Adresse eingetragen ist, zeigt die Kachel **„Link ausstehend“** und
 der Button bleibt inaktiv — das Dashboard ist also schon jetzt benutzbar und
@@ -134,8 +132,9 @@ lässt der Browser `file://` überhaupt zu.
 
 ### Einzelne Ziele
 
-PowerBI/Performance, Open Orders, 5S ToDo, IT-Ticket und Jira-Ticket brauchen
-jeweils nur ein Feld — alle fünf sind eingetragen:
+Die meisten Kacheln brauchen nur ein Feld — Einteilung, Einteilungs-Monitor,
+PowerBI/Performance, Open Orders, 5S ToDo, IT-Ticket, Jira-Ticket, Workday und
+Pick SOP sind alle so gebaut:
 
 ```js
 url: "https://app.powerbi.com/…",
@@ -146,11 +145,12 @@ Neue Punkte werden einfach an `tiles` angehängt:
 ```js
 {
   id: "retouren",
-  group: "auftraege",   // steuerung | auswertung | auftraege | support
+  group: "auftraege",   // steuerung | auswertung | auftraege | support | wissen
   accent: "apricot",    // lavender | apricot | blush
   title: "Retouren",
   description: "Bearbeitung der offenen Retouren.",
-  icon: "orders",       // grid desktop users chart orders checklist support ticket
+  icon: "orders",       // grid desktop users activity chart orders checklist
+                        // support ticket clock training book
   type: "link",
   url: "https://…",
 },
@@ -159,17 +159,21 @@ Neue Punkte werden einfach an `tiles` angehängt:
 Ein neuer Abschnitt entsteht, indem in `groups` ein Schlüssel ergänzt und in
 `nav` ein Navigationspunkt darauf gesetzt wird.
 
-Neben `link`, `multi` und `local` gibt es weiterhin den Typ `choice`: mehrere
-gleichwertige Varianten nebeneinander, jede mit eigenem Button. Aktuell nutzt
-ihn keine Kachel — er steht bereit, falls doch mal eine Auswahl gebraucht wird.
+Neben `link`, `multi` und `local` gibt es den Typ `choice`: mehrere
+gleichwertige Varianten nebeneinander, jede mit eigenem Button. Genutzt wird er
+vom **GDP Training** (mit Sprecher oder nur Abschlusstest):
 
 ```js
 type: "choice",
 options: [
-  { label: "A", url: "https://…" },
-  { label: "B", url: "https://…" },
+  { label: "Mit Voiceover", url: "https://…" },
+  { label: "Nur Test",      url: "https://…" },
 ],
 ```
+
+Passen die Beschriftungen nicht nebeneinander, rutscht jede Variante auf eine
+eigene Zeile. Varianten ohne Adresse bleiben inaktiv, die übrigen
+funktionieren schon.
 
 Solange eine Adresse leer ist, zeigt die Kachel automatisch **„Link
 ausstehend“** und der Button bleibt inaktiv. Es muss also nichts

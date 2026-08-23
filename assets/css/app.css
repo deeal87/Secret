@@ -298,6 +298,10 @@ button { font: inherit; }
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  /* Ohne diese Zeile wächst eine 1fr-Rasterspalte auf die Mindestbreite ihres
+     Inhalts an und schiebt die Seite seitlich hinaus — etwa wenn zwei
+     Auswahl-Buttons mit langer Beschriftung nebeneinander stehen. */
+  min-width: 0;
   padding: 28px;
   background: var(--rc-card-bg);
   border: 1px solid var(--rc-line);
@@ -440,21 +444,25 @@ button { font: inherit; }
 .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
 .btn[disabled]:hover { background: var(--rc-primary); }
 
-/* --- Auswahl-Kachel (Einteilung A/B) -------------------------------------
-   Gleichwertige Varianten nebeneinander, beide gleich breit. */
+/* --- Auswahl-Kachel (z. B. GDP Training) ----------------------------------
+   Gleichwertige Varianten nebeneinander. Passen die Beschriftungen nicht in
+   eine Zeile, rutscht jede Variante auf eine eigene Zeile — statt dass ein
+   Wort wie „Voiceover" mittendrin umbricht. */
 
 .choice {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   width: 100%;
 }
 
 .choice__btn {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-width: 0;
-  padding-inline: 12px;
-  font-size: 1.0625rem;
+  padding-inline: 16px;
+  font-size: 1rem;
   letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
 /* --- Einzel-Links einer Mehrfach-Kachel ---------------------------------- */
@@ -578,10 +586,18 @@ button { font: inherit; }
 
 /* ============================ Responsiv ================================== */
 
-@media (max-width: 940px) {
+/* Die Uhr ist Beiwerk und weicht als Erstes, damit die Navigation länger
+   in einer Zeile bleibt. */
+@media (max-width: 1280px) {
+  .clock { display: none; }
+}
+
+/* Ab hier wandert die Navigation ins Burger-Menü. Der Umbruchpunkt richtet
+   sich nach der Zahl der Navigationspunkte — kommen weitere dazu, muss er
+   mitwachsen. */
+@media (max-width: 1100px) {
   .masthead { flex-wrap: wrap; gap: 12px; min-height: 72px; }
   .nav-toggle { display: grid; margin-left: auto; }
-  .clock { display: none; }
 
   .mainnav {
     order: 4;
@@ -601,9 +617,10 @@ button { font: inherit; }
   .grid { grid-template-columns: 1fr; }
   .hero { padding: 36px 0 40px; }
   .card { padding: 24px; }
-  /* Hauptaktionen über die volle Breite; Einzel-Links und die A/B-Auswahl
-     bleiben nebeneinander. */
-  .btn:not(.btn--small):not(.choice__btn) { width: 100%; }
+  /* Hauptaktionen über die volle Breite; nur die Einzel-Links bleiben
+     nebeneinander. */
+  .btn:not(.btn--small) { width: 100%; }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

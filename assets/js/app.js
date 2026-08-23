@@ -10,12 +10,16 @@
 
   /* ---------------------------------------------------------------- Icons */
 
-  /* Kachel-Icons: grid · desktop · users · chart · orders · checklist ·
-     support · ticket. Weitere lassen sich hier ergänzen und dann in
-     config.js über `icon: "…"` ansprechen. */
+  /* Kachel-Icons: grid · desktop · users · activity · chart · orders ·
+     checklist · support · ticket · clock · training · book. Weitere lassen
+     sich hier ergänzen und dann in config.js über `icon: "…"` ansprechen. */
   var ICONS = {
     grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
     desktop: "M3 4h18v12H3zM8 20h8M12 16v4",
+    activity: "M2 12h4l3 8 4-16 3 8h6",
+    clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6.5V12l3.5 2",
+    training: "M12 3 2 8l10 5 10-5-10-5M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5M20 9v6",
+    book: "M4 4a2 2 0 0 1 2-2h13v18H6a2 2 0 0 0-2 2zM6 16h13",
     users:
       "M16 19v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V19M12.5 5.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0M22 19v-1.5a4 4 0 0 0-3-3.87M16 2.13a4 4 0 0 1 0 7.75",
     chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",

@@ -35,6 +35,7 @@ const DASHBOARD_CONFIG = {
     { label: "Auswertung", href: "#auswertung" },
     { label: "Aufträge", href: "#auftraege" },
     { label: "Support", href: "#support" },
+    { label: "Schulung", href: "#wissen" },
   ],
 
   tiles: [
@@ -151,6 +152,18 @@ const DASHBOARD_CONFIG = {
 
     /* =================================================================== */
     {
+      id: "einteilungs-monitor",
+      group: "steuerung",
+      accent: "lavender",
+      title: "Einteilungs-Monitor",
+      description: "Anzeige der Einteilung auf dem Hallenmonitor.",
+      icon: "activity",
+      type: "link",
+      url: "https://igelums.sae.systems:8443/webapp/#/device-shadow/shadow/144279",
+    },
+
+    /* =================================================================== */
+    {
       id: "powerbi",
       group: "auswertung",
       accent: "blush",
@@ -210,12 +223,59 @@ const DASHBOARD_CONFIG = {
       url: "https://jira.shop-apotheke.com/projects/FM/issues",
     },
 
+    /* =================================================================== */
+    {
+      id: "workday",
+      group: "support",
+      accent: "apricot",
+      title: "Workday",
+      description: "Anmeldung bei Workday — Zeiten, Abwesenheiten, Personal.",
+      icon: "clock",
+      type: "link",
+      url: "https://wd3-identity.myworkday.com/wday/authgwy/redcare/upc/login",
+    },
+
+    /* =================================================================== */
+    {
+      id: "gdp-training",
+      group: "wissen",
+      accent: "lavender",
+      title: "GDP Training",
+      description:
+        "Schulung zur Guten Vertriebspraxis — komplett mit Sprecher " +
+        "oder direkt zum Abschlusstest.",
+      icon: "training",
+      type: "choice",
+      options: [
+        {
+          label: "Mit Voiceover",
+          url: "https://elearning.easygenerator.com/1d861a33-a6c7-4ec2-bc62-e0bbcb81574f/#/login",
+        },
+        {
+          label: "Nur Test",
+          url: "https://elearning.easygenerator.com/f2bda9ef-fa26-4397-8a7a-14c4f53fc998/#/login",
+        },
+      ],
+    },
+
+    /* =================================================================== */
+    {
+      id: "pick-sop",
+      group: "wissen",
+      accent: "blush",
+      title: "Pick SOP",
+      description: "Verfahrensanweisung Kommissionierung (Kapitel 5.3).",
+      icon: "book",
+      type: "link",
+      url: "https://wiki.shop-apotheke.com/display/DMS/Chapter+5.3+-+Picking",
+    },
+
     /* ===================================================================
        WEITERE PUNKTE EINFACH HIER ANHÄNGEN, z. B.:
 
        {
          id: "retouren",
-         group: "auftraege",          // steuerung | auswertung | auftraege | support
+         group: "auftraege",          // steuerung | auswertung | auftraege | support | wissen
          accent: "apricot",           // lavender | apricot | blush
          title: "Retouren",
          description: "Bearbeitung der offenen Retouren.",
@@ -231,6 +291,7 @@ const DASHBOARD_CONFIG = {
     steuerung: { title: "Steuerung", hint: "Systeme für die laufende Schicht" },
     auswertung: { title: "Auswertung", hint: "Kennzahlen und Reporting" },
     auftraege: { title: "Aufträge", hint: "Offene Vorgänge" },
-    support: { title: "Support & Qualität", hint: "Tickets und Standards" },
+    support: { title: "Support & Qualität", hint: "Tickets, Standards und Konten" },
+    wissen: { title: "Schulung & Nachschlagen", hint: "Trainings und Anweisungen" },
   },
 };
