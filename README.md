@@ -7,7 +7,7 @@ Abhängigkeiten. `index.html` im Browser öffnen genügt.
 
 ## Aktueller Stand
 
-Zwölf Kacheln in fünf Abschnitten:
+Dreizehn Kacheln in fünf Abschnitten:
 
 | Abschnitt | Kacheln |
 | --- | --- |
@@ -15,11 +15,11 @@ Zwölf Kacheln in fünf Abschnitten:
 | Auswertung | PowerBI / Performance |
 | Aufträge | Open Orders |
 | Support & Qualität | 5S ToDo · IT-Ticket · Jira-Ticket · Workday |
-| Schulung & Nachschlagen | GDP Training · Pick SOP |
+| Schulung & Nachschlagen | GDP Training · Pick SOP · Workflow Standup |
 
 Alle Kacheln sind mit Adressen belegt. Offen sind nur noch zwei Punkte:
 
-* die **Auftragsübersicht** bei Ibis (deshalb steht dort „8 Tabs", nicht 9),
+* die **Auftragsübersicht** bei Ibis (deshalb steht dort „9 Tabs", nicht 10),
 * die einmalige IT-Einrichtung für **wmax** (siehe unten).
 
 Bis eine Adresse eingetragen ist, zeigt die Kachel **„Link ausstehend“** und
@@ -35,7 +35,7 @@ Am Markup oder an `app.js` muss dafür nichts geändert werden.
 
 ### Ibis Steuerung (mehrere Tabs gleichzeitig)
 
-Neun Ansichten sind angelegt, acht davon mit Adresse:
+Zehn Ansichten sind angelegt, neun davon mit Adresse:
 
 ```js
 urls: [
@@ -48,6 +48,7 @@ urls: [
   { label: "Schichten",                 url: "…page%253Dqshifts" },
   { label: "Auftragsübersicht",         url: "" },          // steht noch aus
   { label: "Mop Steuerung",             url: "…page%253Dcontrolmopcarts" },
+  { label: "Priorisierung",             url: "…page%253Dcontrolprio" },
 ],
 ```
 
@@ -56,7 +57,7 @@ stehen in `config.js`.
 
 Jede Zeile wird ein eigener Tab, in genau dieser Reihenfolge. Weitere Ansichten
 einfach als neue Zeile anhängen — die Kachel zählt automatisch mit und zeigt
-gerade „8 Tabs“, weil eine Adresse noch fehlt.
+gerade „9 Tabs“, weil eine Adresse noch fehlt.
 
 Neben „Alle Tabs öffnen“ liegt unter **Einzeln öffnen** je Ansicht ein eigener
 Button, falls mal nur eine gebraucht wird. Ab vier Ansichten klappt diese Liste
@@ -133,8 +134,8 @@ lässt der Browser `file://` überhaupt zu.
 ### Einzelne Ziele
 
 Die meisten Kacheln brauchen nur ein Feld — Einteilung, Einteilungs-Monitor,
-PowerBI/Performance, Open Orders, 5S ToDo, IT-Ticket, Jira-Ticket, Workday und
-Pick SOP sind alle so gebaut:
+PowerBI/Performance, Open Orders, 5S ToDo, IT-Ticket, Jira-Ticket, Workday,
+Pick SOP und Workflow Standup sind alle so gebaut:
 
 ```js
 url: "https://app.powerbi.com/…",
@@ -150,7 +151,7 @@ Neue Punkte werden einfach an `tiles` angehängt:
   title: "Retouren",
   description: "Bearbeitung der offenen Retouren.",
   icon: "orders",       // grid desktop users activity chart orders checklist
-                        // support ticket clock training book
+                        // support ticket clock training book chat
   type: "link",
   url: "https://…",
 },

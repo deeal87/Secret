@@ -91,6 +91,10 @@ const DASHBOARD_CONFIG = {
           label: "Mop Steuerung",
           url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Fpage%253Dcontrolmopcarts",
         },
+        {
+          label: "Priorisierung",
+          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Fpage%253Dcontrolprio",
+        },
       ],
     },
 
@@ -270,6 +274,18 @@ const DASHBOARD_CONFIG = {
       url: "https://wiki.shop-apotheke.com/display/DMS/Chapter+5.3+-+Picking",
     },
 
+    /* =================================================================== */
+    {
+      id: "wf-standup",
+      group: "wissen",
+      accent: "apricot",
+      title: "Workflow Standup",
+      description: "Seite zum täglichen Stand-Up im Workflow.",
+      icon: "chat",
+      type: "link",
+      url: "https://wiki.shop-apotheke.com/display/LOG/WF+Stand-Up+2026",
+    },
+
     /* ===================================================================
        WEITERE PUNKTE EINFACH HIER ANHÄNGEN, z. B.:
 
@@ -292,6 +308,9 @@ const DASHBOARD_CONFIG = {
     auswertung: { title: "Auswertung", hint: "Kennzahlen und Reporting" },
     auftraege: { title: "Aufträge", hint: "Offene Vorgänge" },
     support: { title: "Support & Qualität", hint: "Tickets, Standards und Konten" },
-    wissen: { title: "Schulung & Nachschlagen", hint: "Trainings und Anweisungen" },
+    wissen: {
+      title: "Schulung & Nachschlagen",
+      hint: "Trainings, Anweisungen und Protokolle",
+    },
   },
 };
