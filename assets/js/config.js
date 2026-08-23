@@ -51,17 +51,48 @@ const DASHBOARD_CONFIG = {
       type: "multi",
 
       /* Reihenfolge hier = Reihenfolge der Tabs.
-         → NUR NOCH DIE url-WERTE EINTRAGEN, die Ansichten stehen schon.
          Weitere Ansichten einfach als neue Zeile anhängen. */
       urls: [
-        { label: "Pick Übersicht", url: "" },
-        { label: "Pick Übersicht (erX View)", url: "" },
-        { label: "Alarm", url: "" },
-        { label: "Mop Übersicht", url: "" },
-        { label: "Batch Übersicht", url: "" },
-        { label: "Schichten", url: "" },
-        { label: "Auftragsübersicht", url: "" },
-        { label: "Mop Control", url: "" },
+        {
+          label: "Pick Übersicht",
+          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Fpage%253Dlvdash",
+        },
+        {
+          label: "Pick Übersicht (erX View)",
+          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Faction%253Dsend%2526page%253Dlvdash%2526filterprio%253D0%2526filterof6%253D0%2526filterof7%253D0%2526filterof12%253D1%2526filterof18%253D0%2526filterof15%253D0%2526filterof16%253D0%2526filterof1%253D0%2526filterof13%253D0%2526filterof4%253D0%2526filterof5%253D0%2526filterof2%253D0%2526filterof17%253D0%2526filterof8%253D0%2526bgid%253D0%2526Suchen%253DSuchen",
+        },
+        {
+          label: "Alarm",
+          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Fpage%253Dlvalarms",
+        },
+        {
+          label: "Mop Übersicht",
+          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Fpage%253Dmopov",
+        },
+        {
+          label: "Batch Übersicht",
+          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Faction%253Dsend%2526page%253Dlvbatches%2526fbatchid%253D%2526filterfrom%253D%2526filterto%253D%2526fbatchstate%253D1%2526fpoolid%253D0%2526fbgid%253D0%2526forderflag%253D12%2526Suchen%253DSuchen",
+        },
+        {
+          /* ACHTUNG: identisch mit "Batch Übersicht" — so übermittelt.
+             Beide öffnen denselben lvbatches-Aufruf. Sobald die richtige
+             Mopcarts-Adresse vorliegt, hier ersetzen. */
+          label: "Mopcarts",
+          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Faction%253Dsend%2526page%253Dlvbatches%2526fbatchid%253D%2526filterfrom%253D%2526filterto%253D%2526fbatchstate%253D1%2526fpoolid%253D0%2526fbgid%253D0%2526forderflag%253D12%2526Suchen%253DSuchen",
+        },
+        {
+          label: "Schichten",
+          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Fpage%253Dqshifts",
+        },
+        {
+          // → Adresse steht noch aus.
+          label: "Auftragsübersicht",
+          url: "",
+        },
+        {
+          label: "Mop Steuerung",
+          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Fpage%253Dcontrolmopcarts",
+        },
       ],
     },
 
@@ -137,8 +168,7 @@ const DASHBOARD_CONFIG = {
       description: "Übersicht der offenen Aufträge für die laufende Schicht.",
       icon: "orders",
       type: "link",
-      // → HIER DIE URL DER OFFENEN AUFTRÄGE EINTRAGEN.
-      url: "",
+      url: "https://app.powerbi.com/groups/me/apps/92968249-0cd2-4751-8fdc-f9f652776995/reports/e431c2df-1771-4b28-b77c-821931e9b450/ReportSection20ae8dce235b3efa7de2?ctid=215a0c23-07f8-494c-9f75-1a9a8e0c716b&experience=power-bi",
     },
 
     /* =================================================================== */

@@ -10,16 +10,25 @@ Abhängigkeiten. `index.html` im Browser öffnen genügt.
 Alle Kacheln sind angelegt; es fehlen nur noch die Adressen. Was noch gebraucht
 wird:
 
-| Kachel | Was fehlt |
+| Kachel | Stand |
 | --- | --- |
-| Ibis Steuerung | 8 URLs (Pick Übersicht, Pick Übersicht erX View, Alarm, Mop Übersicht, Batch Übersicht, Schichten, Auftragsübersicht, Mop Control) |
+| Ibis Steuerung | 8 von 9 Ansichten eingetragen — **Auftragsübersicht** fehlt noch |
+| Open Orders | eingetragen (PowerBI-Report) |
 | wmax | `file://`-Pfad zur wmax.exe **und** die Browser-Freigabe dafür (siehe unten) |
 | Einteilung | je eine URL für A und B |
 | PowerBI / Performance | 1 URL |
-| Open Orders | 1 URL |
 | 5S ToDo | 1 URL |
 | IT-Ticket | 1 URL |
 | Jira-Ticket | 1 URL |
+
+Zwei Punkte zum Nachschärfen bei Ibis:
+
+* **Mopcarts** trägt dieselbe Adresse wie **Batch Übersicht** (`page=lvbatches`
+  mit identischen Filtern) — so übermittelt. Beide öffnen damit denselben
+  Aufruf. Sobald die richtige Mopcarts-Adresse vorliegt, in `config.js`
+  ersetzen; die Zeile ist dort markiert.
+* **Mop Steuerung** heißt die Ansicht, die in der ersten Liste als „Mop
+  Control" geführt war (`page=controlmopcarts`).
 
 Bis eine Adresse eingetragen ist, zeigt die Kachel **„Link ausstehend“** und
 der Button bleibt inaktiv — das Dashboard ist also schon jetzt benutzbar und
