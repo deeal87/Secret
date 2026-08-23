@@ -43,23 +43,28 @@ Am Markup oder an `app.js` muss dafür nichts geändert werden.
 
 ### Ibis Steuerung (mehrere Tabs gleichzeitig)
 
-Die acht Ansichten sind bereits angelegt — es fehlen nur noch die Adressen:
+Neun Ansichten sind angelegt, acht davon mit Adresse:
 
 ```js
 urls: [
-  { label: "Pick Übersicht",           url: "" },
-  { label: "Pick Übersicht (erX View)", url: "" },
-  { label: "Alarm",                    url: "" },
-  { label: "Mop Übersicht",            url: "" },
-  { label: "Batch Übersicht",          url: "" },
-  { label: "Schichten",                url: "" },
-  { label: "Auftragsübersicht",        url: "" },
-  { label: "Mop Control",              url: "" },
+  { label: "Pick Übersicht",            url: "…page%253Dlvdash" },
+  { label: "Pick Übersicht (erX View)", url: "…page%253Dlvdash + Filter" },
+  { label: "Alarm",                     url: "…page%253Dlvalarms" },
+  { label: "Mop Übersicht",             url: "…page%253Dmopov" },
+  { label: "Batch Übersicht",           url: "…page%253Dlvbatches + Filter" },
+  { label: "Mopcarts",                  url: "…page%253Dlvbatches + Filter" },
+  { label: "Schichten",                 url: "…page%253Dqshifts" },
+  { label: "Auftragsübersicht",         url: "" },          // steht noch aus
+  { label: "Mop Steuerung",             url: "…page%253Dcontrolmopcarts" },
 ],
 ```
 
+Alle laufen über denselben Host `nl-ven01-wmoc01`; die vollständigen Adressen
+stehen in `config.js`.
+
 Jede Zeile wird ein eigener Tab, in genau dieser Reihenfolge. Weitere Ansichten
-einfach als neue Zeile anhängen — die Kachel zählt automatisch mit („8 Tabs“).
+einfach als neue Zeile anhängen — die Kachel zählt automatisch mit und zeigt
+gerade „8 Tabs“, weil eine Adresse noch fehlt.
 
 Neben „Alle Tabs öffnen“ liegt unter **Einzeln öffnen** je Ansicht ein eigener
 Button, falls mal nur eine gebraucht wird. Ab vier Ansichten klappt diese Liste
