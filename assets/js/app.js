@@ -245,8 +245,10 @@
 
     if (tile.type === "local") {
       if (targets.length > 0) {
+        // Wenn ein vollständiger Startbefehl hinterlegt ist, zeigt die Kachel
+        // ihn — er sagt mehr aus als das interne Protokoll-Ziel.
         meta.appendChild(document.createTextNode("Start: "));
-        meta.appendChild(el("code", null, tile.launch.target));
+        meta.appendChild(el("code", null, tile.launch.command || tile.launch.target));
       } else {
         meta.textContent =
           (tile.launch.hint || "Startbefehl fehlt") + " — Eintrag in assets/js/config.js";
@@ -328,36 +330,46 @@
       return card;
     }
 
-    var primary = el("button", "btn btn--primary");
-    primary.type = "button";
+    var primary;
 
-    if (tile.type === "multi") {
-      primary.appendChild(icon("grid"));
-      primary.appendChild(document.createTextNode("Alle Tabs öffnen"));
-      primary.addEventListener("click", function () {
-        openMany(readyTargets(tile));
-      });
-    } else if (tile.type === "local") {
-      primary.appendChild(icon("play"));
-      primary.appendChild(document.createTextNode("Lokal starten"));
-      primary.addEventListener("click", function () {
-        launchLocal(tile);
-      });
-    } else {
+    if (tile.type === "link" && ready) {
+      /* Einzelziel bewusst als echter Link, nicht als Skript-Aufruf: so
+         greift kein Popup-Blocker, und Ziele auf Netzlaufwerken (file://)
+         öffnen überhaupt erst — die lässt der Browser per window.open
+         nicht zu. */
+      primary = el("a", "btn btn--primary");
+      primary.href = tile.url;
+      primary.target = "_blank";
+      primary.rel = "noopener";
       primary.appendChild(icon("external"));
       primary.appendChild(document.createTextNode("Öffnen"));
-      primary.addEventListener("click", function () {
-        if (!openTab(tile.url)) {
-          showPopupNotice([{ label: tile.title, url: tile.url }]);
-          toast("Der Browser hat den Tab blockiert.", "error");
-        }
-      });
+    } else {
+      primary = el("button", "btn btn--primary");
+      primary.type = "button";
+
+      if (tile.type === "multi") {
+        primary.appendChild(icon("grid"));
+        primary.appendChild(document.createTextNode("Alle Tabs öffnen"));
+        primary.addEventListener("click", function () {
+          openMany(readyTargets(tile));
+        });
+      } else if (tile.type === "local") {
+        primary.appendChild(icon("play"));
+        primary.appendChild(document.createTextNode("Lokal starten"));
+        primary.addEventListener("click", function () {
+          launchLocal(tile);
+        });
+      } else {
+        primary.appendChild(icon("external"));
+        primary.appendChild(document.createTextNode("Öffnen"));
+      }
+
+      primary.disabled = !ready;
+      if (!ready) {
+        primary.title = "Aktiv, sobald die Adresse in config.js hinterlegt ist.";
+      }
     }
 
-    primary.disabled = !ready;
-    if (!ready) {
-      primary.title = "Aktiv, sobald die Adresse in config.js hinterlegt ist.";
-    }
     actions.appendChild(primary);
 
     /* Sekundäraktionen: bei Ibis je Ansicht ein einzelner Pillen-Button,
@@ -369,12 +381,21 @@
     }
 
     if (tile.type === "local" && ready) {
+      var hatBefehl = isFilled(tile.launch.command);
       var copyBtn = el("button", "btn btn--quiet");
       copyBtn.type = "button";
       copyBtn.appendChild(icon("copy"));
-      copyBtn.appendChild(document.createTextNode("Pfad kopieren"));
+      copyBtn.appendChild(
+        document.createTextNode(hatBefehl ? "Befehl kopieren" : "Pfad kopieren")
+      );
+      copyBtn.title = hatBefehl
+        ? "Zum Einfügen in Win+R — funktioniert auch ohne registrierten Handler."
+        : "";
       copyBtn.addEventListener("click", function () {
-        copyToClipboard(tile.launch.target, "Startpfad");
+        copyToClipboard(
+          hatBefehl ? tile.launch.command : tile.launch.target,
+          hatBefehl ? "Startbefehl" : "Startpfad"
+        );
       });
       actions.appendChild(copyBtn);
     }

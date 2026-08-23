@@ -74,11 +74,8 @@ const DASHBOARD_CONFIG = {
           url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Faction%253Dsend%2526page%253Dlvbatches%2526fbatchid%253D%2526filterfrom%253D%2526filterto%253D%2526fbatchstate%253D1%2526fpoolid%253D0%2526fbgid%253D0%2526forderflag%253D12%2526Suchen%253DSuchen",
         },
         {
-          /* ACHTUNG: identisch mit "Batch Übersicht" — so übermittelt.
-             Beide öffnen denselben lvbatches-Aufruf. Sobald die richtige
-             Mopcarts-Adresse vorliegt, hier ersetzen. */
           label: "Mopcarts",
-          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Faction%253Dsend%2526page%253Dlvbatches%2526fbatchid%253D%2526filterfrom%253D%2526filterto%253D%2526fbatchstate%253D1%2526fpoolid%253D0%2526fbgid%253D0%2526forderflag%253D12%2526Suchen%253DSuchen",
+          url: "http://nl-ven01-wmoc01/Prod/start.htm?json=guicontent.json%253Fpage%253Dlvmopcarts",
         },
         {
           label: "Schichten",
@@ -107,23 +104,29 @@ const DASHBOARD_CONFIG = {
       icon: "desktop",
       type: "local",
       launch: {
-        /* mode: "file" — direkter Pfad zur EXE bzw. zur Verknüpfung.
-           Schreibweise: drei Schrägstriche, Laufwerksbuchstabe, Vorwärts-
-           schrägstriche statt Backslashes:
+        /* WICHTIG — warum hier "protocol" und nicht "file" steht:
 
-             file:///C:/Programme/wmax/wmax.exe
-             file:///S:/Tools/wmax/wmax.exe        (Netzlaufwerk als Buchstabe)
-             file://server/freigabe/wmax/wmax.exe  (UNC-Pfad)
+           wmax ist kein eigenständiges Programm, sondern der Dynamics-AX-Client
+           MIT einer Konfigurationsdatei als Argument:
 
-           Damit der Browser den Aufruf zulässt, muss der Pfad einmalig per
-           Richtlinie freigegeben werden — siehe README, Abschnitt "wmax".
+             "…\Ax32.exe" "\\eavenlo…\WMAX_AX2009_LIVE_USR.axc"
 
-           Alternative ohne Richtlinie: mode: "protocol" mit target
-           "wmax://start" und einmaliger Registrierung des Protokoll-Handlers. */
-        mode: "file",
-        // → HIER DEN EXAKTEN PFAD ZU WMAX EINTRAGEN.
-        target: "",
-        hint: "Pfad zur wmax.exe wird nachgetragen",
+           Ein file://-Aufruf kann nur eine Datei öffnen, keine Argumente
+           übergeben. Ax32.exe würde also ohne die .axc starten und damit in
+           der falschen Umgebung landen. Der Protokoll-Handler kann das
+           Argument dagegen mitgeben — deshalb ist er hier der einzige Weg.
+
+           Einzurichten mit tools/wmax-protokoll.reg (einmalig je Rechner,
+           am besten über die Softwareverteilung). Details im README. */
+        mode: "protocol",
+        target: "wmax://start",
+
+        /* Der vollständige Startbefehl. Er landet über "Befehl kopieren" in
+           der Zwischenablage und lässt sich direkt in Win+R einfügen — das
+           funktioniert auch ohne registrierten Handler. */
+        command:
+          '"C:\\Program Files (x86)\\Microsoft Dynamics AX\\50\\Client\\Bin\\Ax32.exe" ' +
+          '"\\\\eavenlo.root.local\\Netlogon\\AX\\WMAX_AX2009_LIVE_USR.axc"',
       },
     },
 
@@ -133,16 +136,17 @@ const DASHBOARD_CONFIG = {
       group: "steuerung",
       accent: "blush",
       title: "Einteilung",
-      description: "Personaleinteilung der Schicht — Bereich A oder B wählen.",
+      description: "Personaleinteilung der Schicht (Pick-Planung).",
       icon: "users",
-      type: "choice",
-      /* Jede Variante bekommt einen eigenen Button. Eine Variante kann auch
-         mehrere Tabs öffnen — dann statt `url` ein `urls`-Feld verwenden:
-           { label: "A", urls: [ { label: "…", url: "…" }, … ] } */
-      options: [
-        { label: "A", url: "" },
-        { label: "B", url: "" },
-      ],
+      type: "link",
+      /* Liegt auf dem Laufwerk X:, nicht auf einem Webserver. Als Adresse
+         geschrieben heißt X:\Logistik\… also file:///X:/Logistik/… —
+         Backslashes werden zu Schrägstrichen, Leerzeichen zu %20.
+
+         Hinweis: file://-Ziele öffnen nur, wenn das Dashboard selbst über
+         file:// läuft (Doppelklick oder Verknüpfung aufs Netzlaufwerk).
+         Siehe README, Abschnitt "Ziele auf Netzlaufwerken". */
+      url: "file:///X:/Logistik/Pick/Einteilung%20Neu%20(Beta)/Pick_Planung.html",
     },
 
     /* =================================================================== */
@@ -155,8 +159,7 @@ const DASHBOARD_CONFIG = {
         "Aktuelle Performance-Kennzahlen und Auswertungen im PowerBI-Report.",
       icon: "chart",
       type: "link",
-      // → HIER DIE POWERBI-REPORT-URL EINTRAGEN.
-      url: "",
+      url: "https://dev-powerbi.shop-apotheke.com/Reports/browse/Logistics/Picking",
     },
 
     /* =================================================================== */
@@ -180,8 +183,7 @@ const DASHBOARD_CONFIG = {
       description: "Offene 5S-Aufgaben im Bereich.",
       icon: "checklist",
       type: "link",
-      // → HIER DIE 5S-TODO-URL EINTRAGEN.
-      url: "",
+      url: "https://wiki.shop-apotheke.com/pages/viewpage.action?pageId=444304012",
     },
 
     /* =================================================================== */
@@ -193,8 +195,7 @@ const DASHBOARD_CONFIG = {
       description: "Störung oder Anforderung an die IT melden.",
       icon: "support",
       type: "link",
-      // → HIER DIE URL DES IT-TICKETSYSTEMS EINTRAGEN.
-      url: "",
+      url: "https://jira.shop-apotheke.com/servicedesk/customer/portals",
     },
 
     /* =================================================================== */
@@ -206,8 +207,7 @@ const DASHBOARD_CONFIG = {
       description: "Vorgang in Jira anlegen oder nachverfolgen.",
       icon: "ticket",
       type: "link",
-      // → HIER DIE JIRA-URL EINTRAGEN.
-      url: "",
+      url: "https://jira.shop-apotheke.com/projects/FM/issues",
     },
 
     /* ===================================================================

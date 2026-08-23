@@ -1,0 +1,44 @@
+Windows Registry Editor Version 5.00
+
+; ---------------------------------------------------------------------------
+; wmax aus dem Dashboard startbar machen
+; ---------------------------------------------------------------------------
+; Registriert das Protokoll wmax:// auf diesem Rechner. Danach startet der
+; Knopf "Lokal starten" auf der wmax-Kachel den Dynamics-AX-Client mit der
+; richtigen Konfigurationsdatei.
+;
+; WARUM DIESER UMWEG
+; wmax ist kein eigenes Programm, sondern Ax32.exe MIT der .axc-Datei als
+; Argument. Ein file://-Aufruf aus dem Browser kann nur eine Datei öffnen und
+; keine Argumente übergeben — Ax32.exe würde ohne die .axc starten und damit
+; in der falschen Umgebung landen. Der Protokoll-Handler gibt das Argument mit.
+;
+; ANWENDEN
+; Doppelklick auf diese Datei und die Rückfrage bestätigen. Für den Rollout auf
+; alle Arbeitsplätze am besten über die Softwareverteilung verteilen.
+; Administratorrechte sind nötig (HKEY_CLASSES_ROOT); alternativ lässt sich
+; derselbe Block unter HKEY_CURRENT_USER\Software\Classes je Benutzer anlegen.
+;
+; PFADE PRÜFEN
+; Die beiden Pfade unten müssen zur Installation auf dem Zielrechner passen.
+; In .reg-Dateien wird jeder Backslash doppelt geschrieben, deshalb sieht der
+; UNC-Pfad hier mit vier Backslashes aus. Gemeint ist:
+;   "C:\Program Files (x86)\Microsoft Dynamics AX\50\Client\Bin\Ax32.exe"
+;   "\\eavenlo.root.local\Netlogon\AX\WMAX_AX2009_LIVE_USR.axc"
+; ---------------------------------------------------------------------------
+
+[HKEY_CLASSES_ROOT\wmax]
+@="URL:wmax Protocol"
+"URL Protocol"=""
+
+[HKEY_CLASSES_ROOT\wmax\DefaultIcon]
+@="\"C:\\Program Files (x86)\\Microsoft Dynamics AX\\50\\Client\\Bin\\Ax32.exe\",0"
+
+[HKEY_CLASSES_ROOT\wmax\shell]
+
+[HKEY_CLASSES_ROOT\wmax\shell\open]
+
+; Der aufgerufene Text (wmax://start) wird bewusst NICHT als %1 weitergereicht.
+; Der Befehl steht damit vollständig hier und lässt sich von außen nicht ändern.
+[HKEY_CLASSES_ROOT\wmax\shell\open\command]
+@="\"C:\\Program Files (x86)\\Microsoft Dynamics AX\\50\\Client\\Bin\\Ax32.exe\" \"\\\\eavenlo.root.local\\Netlogon\\AX\\WMAX_AX2009_LIVE_USR.axc\""

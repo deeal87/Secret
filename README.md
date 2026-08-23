@@ -12,23 +12,17 @@ wird:
 
 | Kachel | Stand |
 | --- | --- |
-| Ibis Steuerung | 8 von 9 Ansichten eingetragen — **Auftragsübersicht** fehlt noch |
-| Open Orders | eingetragen (PowerBI-Report) |
-| wmax | `file://`-Pfad zur wmax.exe **und** die Browser-Freigabe dafür (siehe unten) |
-| Einteilung | je eine URL für A und B |
-| PowerBI / Performance | 1 URL |
-| 5S ToDo | 1 URL |
-| IT-Ticket | 1 URL |
-| Jira-Ticket | 1 URL |
+| Ibis Steuerung | 8 von 9 Ansichten — **Auftragsübersicht** fehlt noch |
+| wmax | Startbefehl eingetragen; Protokoll-Handler muss noch verteilt werden (siehe unten) |
+| Einteilung | eingetragen (`X:\Logistik\Pick\…\Pick_Planung.html`) |
+| PowerBI / Performance | eingetragen |
+| Open Orders | eingetragen |
+| 5S ToDo | eingetragen |
+| IT-Ticket | eingetragen |
+| Jira-Ticket | eingetragen |
 
-Zwei Punkte zum Nachschärfen bei Ibis:
-
-* **Mopcarts** trägt dieselbe Adresse wie **Batch Übersicht** (`page=lvbatches`
-  mit identischen Filtern) — so übermittelt. Beide öffnen damit denselben
-  Aufruf. Sobald die richtige Mopcarts-Adresse vorliegt, in `config.js`
-  ersetzen; die Zeile ist dort markiert.
-* **Mop Steuerung** heißt die Ansicht, die in der ersten Liste als „Mop
-  Control" geführt war (`page=controlmopcarts`).
+Offen ist damit nur noch die **Auftragsübersicht** — plus die einmalige
+IT-Einrichtung für wmax.
 
 Bis eine Adresse eingetragen ist, zeigt die Kachel **„Link ausstehend“** und
 der Button bleibt inaktiv — das Dashboard ist also schon jetzt benutzbar und
@@ -52,7 +46,7 @@ urls: [
   { label: "Alarm",                     url: "…page%253Dlvalarms" },
   { label: "Mop Übersicht",             url: "…page%253Dmopov" },
   { label: "Batch Übersicht",           url: "…page%253Dlvbatches + Filter" },
-  { label: "Mopcarts",                  url: "…page%253Dlvbatches + Filter" },
+  { label: "Mopcarts",                  url: "…page%253Dlvmopcarts" },
   { label: "Schichten",                 url: "…page%253Dqshifts" },
   { label: "Auftragsübersicht",         url: "" },          // steht noch aus
   { label: "Mop Steuerung",             url: "…page%253Dcontrolmopcarts" },
@@ -78,81 +72,70 @@ blockierten Ziele als Einzel-Links an, damit niemand hängen bleibt.
 
 ### wmax (lokal auf dem Rechner starten)
 
-Eingestellt auf `file://`, wie besprochen. Es fehlt nur der Pfad:
+**Der `file://`-Weg funktioniert hier nicht — das musste umgestellt werden.**
+Grund: wmax ist kein eigenständiges Programm, sondern der Dynamics-AX-Client
+**mit einer Konfigurationsdatei als Argument**:
+
+```
+"C:\Program Files (x86)\Microsoft Dynamics AX\50\Client\Bin\Ax32.exe" "\\eavenlo.root.local\Netlogon\AX\WMAX_AX2009_LIVE_USR.axc"
+```
+
+Ein `file://`-Aufruf kann nur eine Datei öffnen und **keine Argumente
+übergeben**. Ax32.exe würde also ohne die `.axc` starten und in der falschen
+Umgebung landen. Die Kachel steht deshalb auf `mode: "protocol"` — der
+Protokoll-Handler kann das Argument mitgeben.
 
 ```js
-launch: { mode: "file", target: "file:///C:/Programme/wmax/wmax.exe" },
+launch: {
+  mode: "protocol",
+  target: "wmax://start",
+  command: '"C:\\Program Files (x86)\\…\\Ax32.exe" "\\\\eavenlo…\\WMAX_AX2009_LIVE_USR.axc"',
+},
 ```
 
-Schreibweise: **drei** Schrägstriche, danach Laufwerksbuchstabe und
-Vorwärtsschrägstriche statt Backslashes.
+**Einzurichten:** `tools/wmax-protokoll.reg` per Doppelklick ausführen —
+einmalig je Rechner, Administratorrechte nötig. Die Datei enthält den Befehl
+oben bereits vollständig; für den Rollout auf alle Arbeitsplätze am besten
+über die Softwareverteilung verteilen. Das ist der eine Punkt fürs IT-Ticket.
 
-```
-file:///C:/Programme/wmax/wmax.exe      lokale Installation
-file:///S:/Tools/wmax/wmax.exe          Netzlaufwerk als Laufwerksbuchstabe
-file://server/freigabe/wmax/wmax.exe    UNC-Pfad
-```
+**Bis dahin — und als dauerhafte Rückfallebene** hat die Kachel den Knopf
+**„Befehl kopieren"**: der vollständige Startbefehl landet in der
+Zwischenablage und lässt sich direkt in **Win+R** einfügen. Das funktioniert
+ohne jede Einrichtung.
 
-**Einmalige Freigabe nötig.** Browser blockieren `file://`-Aufrufe von einer
-Seite aus standardmäßig — ohne Freigabe passiert beim Klick schlicht nichts.
-In einer verwalteten Umgebung gibt die IT das per Richtlinie frei
-(Chrome/Edge: `URLAllowlist` mit `file:///C:/Programme/wmax/*`). Das ist ein
-Punkt fürs IT-Ticket, bevor die Kachel im Alltag genutzt wird.
+Zur Sicherheit: Der `.reg`-Befehl reicht den aufgerufenen Text bewusst **nicht**
+als `%1` weiter. Der Startbefehl steht vollständig in der Registry und lässt
+sich über die URL nicht verändern.
 
-**Falls die Freigabe nicht kommt**, gibt es einen Weg ohne Richtlinie: einen
-Protokoll-Handler einmalig registrieren und in `config.js` auf
-`mode: "protocol"` umstellen.
+### Einteilung
 
-```reg
-Windows Registry Editor Version 5.00
-
-[HKEY_CLASSES_ROOT\wmax]
-@="URL:wmax Protocol"
-"URL Protocol"=""
-
-[HKEY_CLASSES_ROOT\wmax\shell\open\command]
-@="\"C:\\Programme\\wmax\\wmax.exe\" \"%1\""
-```
+Einzelner Link auf die Pick-Planung. Die Datei liegt auf Laufwerk `X:`, nicht
+auf einem Webserver — deshalb als `file://`-Adresse:
 
 ```js
-launch: { mode: "protocol", target: "wmax://start" },
+type: "link",
+url: "file:///X:/Logistik/Pick/Einteilung%20Neu%20(Beta)/Pick_Planung.html",
 ```
 
-Der Pfad in der `.reg` muss auf die echte wmax-Installation zeigen; verteilt
-wird sie am besten zentral über die Softwareverteilung.
+Umrechnung eines Windows-Pfads: `X:\Logistik\…` wird zu `file:///X:/Logistik/…`
+— Backslashes werden Schrägstriche, Leerzeichen werden `%20`.
 
-In beiden Fällen hat die Kachel zusätzlich einen Button „Pfad kopieren“: der
-Startpfad landet in der Zwischenablage und lässt sich in *Ausführen* einfügen.
+### Ziele auf Netzlaufwerken (file://)
 
-### Einteilung (Auswahl zwischen A und B)
+Der Einteilungs-Link öffnet nur, wenn **das Dashboard selbst über `file://`
+läuft** — also per Doppelklick oder über eine Verknüpfung aufs Netzlaufwerk.
+Wird das Dashboard über einen internen Webserver ausgeliefert, blockiert der
+Browser den Sprung von `http://` auf `file://`, und beim Klick passiert nichts.
 
-Kacheltyp `choice` — jede Variante bekommt einen eigenen, gleich breiten
-Button:
-
-```js
-type: "choice",
-options: [
-  { label: "A", url: "" },
-  { label: "B", url: "" },
-],
-```
-
-Varianten ohne Adresse bleiben inaktiv, die übrigen funktionieren schon —
-A kann also live gehen, während B noch fehlt. Weitere Varianten (C, D …) sind
-einfach weitere Zeilen. Soll eine Variante mehrere Tabs öffnen, statt `url`
-ein `urls`-Feld verwenden:
-
-```js
-{ label: "A", urls: [
-    { label: "Einteilung A – Übersicht", url: "https://…" },
-    { label: "Einteilung A – Details",   url: "https://…" },
-] },
-```
+Solange also Ziele auf Laufwerken dabei sind, ist die Netzlaufwerk-Variante die
+richtige (siehe **Betrieb**). Aus demselben Grund werden Einzelziele im
+Dashboard als echte Links gerendert und nicht per JavaScript geöffnet — nur so
+lässt der Browser `file://` überhaupt zu.
 
 ### Einzelne Ziele
 
 PowerBI/Performance, Open Orders, 5S ToDo, IT-Ticket und Jira-Ticket brauchen
-jeweils nur ein Feld:
+jeweils nur ein Feld — alle fünf sind eingetragen:
 
 ```js
 url: "https://app.powerbi.com/…",
@@ -175,6 +158,18 @@ Neue Punkte werden einfach an `tiles` angehängt:
 
 Ein neuer Abschnitt entsteht, indem in `groups` ein Schlüssel ergänzt und in
 `nav` ein Navigationspunkt darauf gesetzt wird.
+
+Neben `link`, `multi` und `local` gibt es weiterhin den Typ `choice`: mehrere
+gleichwertige Varianten nebeneinander, jede mit eigenem Button. Aktuell nutzt
+ihn keine Kachel — er steht bereit, falls doch mal eine Auswahl gebraucht wird.
+
+```js
+type: "choice",
+options: [
+  { label: "A", url: "https://…" },
+  { label: "B", url: "https://…" },
+],
+```
 
 Solange eine Adresse leer ist, zeigt die Kachel automatisch **„Link
 ausstehend“** und der Button bleibt inaktiv. Es muss also nichts
@@ -279,6 +274,7 @@ assets/css/app.css         Layout und Komponenten
 assets/js/config.js        ALLE LINKS — hier wird gepflegt
 assets/js/app.js           baut die Kacheln, öffnet Tabs, startet wmax
 assets/img/favicon.svg     Bildmarke als Favicon
+tools/wmax-protokoll.reg   registriert wmax:// auf dem Rechner (einmalig)
 ```
 
 Hinweis: Das Dashboard ist ein internes Werkzeug und verarbeitet keine
