@@ -20,7 +20,8 @@ Dreizehn Kacheln in fünf Abschnitten:
 Alle Kacheln sind mit Adressen belegt. Offen sind nur noch zwei Punkte:
 
 * die **Auftragsübersicht** bei Ibis (deshalb steht dort „9 Tabs", nicht 10),
-* die einmalige IT-Einrichtung für **wmax** (siehe unten).
+* die einmalige IT-Einrichtung: **Popups erlauben** (sonst öffnet Ibis nur einen
+  Tab) und der **wmax**-Protokoll-Handler. Beides unten beschrieben.
 
 Bis eine Adresse eingetragen ist, zeigt die Kachel **„Link ausstehend“** und
 der Button bleibt inaktiv — das Dashboard ist also schon jetzt benutzbar und
@@ -63,11 +64,31 @@ Neben „Alle Tabs öffnen“ liegt unter **Einzeln öffnen** je Ansicht ein eig
 Button, falls mal nur eine gebraucht wird. Ab vier Ansichten klappt diese Liste
 zu, damit die Kachel kompakt bleibt.
 
-**Popups einmalig erlauben:** Beim ersten Klick blockiert der Browser
-möglicherweise alle Tabs bis auf den ersten. In der Adressleiste erscheint ein
-Popup-Symbol → *„Popups von dieser Seite immer zulassen“*. Danach geht alles
-auf einen Klick auf. Solange das nicht eingerichtet ist, zeigt das Dashboard die
-blockierten Ziele als Einzel-Links an, damit niemand hängen bleibt.
+### Popups einmalig erlauben — sonst öffnet nur ein Tab
+
+**Das ist der häufigste Stolperstein.** Aus einem einzigen Klick lässt jeder
+Browser nur **einen** neuen Tab zu; die übrigen acht verwirft er stillschweigend
+als Popups. Das ist so gewollt und lässt sich technisch nicht umgehen — die
+Erlaubnis muss einmal erteilt werden.
+
+**Je Arbeitsplatz, 5 Sekunden:** Nach dem Klick erscheint rechts in der
+Adressleiste ein Symbol mit durchgestrichenem Fenster. Darauf klicken →
+*„Popups und Weiterleitungen von … immer zulassen"* → *Fertig*. Danach „Alle
+Tabs öffnen" noch einmal drücken, und alle Ansichten gehen auf.
+
+**Zentral für alle Arbeitsplätze** (empfohlen, gehört zum selben IT-Ticket wie
+der wmax-Handler): Chrome/Edge-Richtlinie `PopupsAllowedForUrls`. Der Eintrag
+richtet sich danach, wie das Dashboard ausgeliefert wird:
+
+```
+file:///X:/…/Workflow-Dashboard/*     bei Ablage auf dem Netzlaufwerk
+http://<interner-host>/*              bei Auslieferung über einen Webserver
+```
+
+**Bis das eingerichtet ist**, bleibt niemand hängen: Das Dashboard erkennt die
+blockierten Ziele und bietet sie im Hinweisbanner als einzelne Schaltflächen an.
+Jeder dieser Klicks ist für den Browser eine eigene Benutzeraktion und wird
+deshalb nie blockiert.
 
 ### wmax (lokal auf dem Rechner starten)
 

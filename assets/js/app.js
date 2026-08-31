@@ -120,10 +120,14 @@
   var notice = document.getElementById("popup-notice");
   var noticeLinks = document.getElementById("popup-notice-links");
 
+  /**
+   * Zeigt die blockierten Ziele als einzeln anklickbare Schaltflächen.
+   * Jeder dieser Klicks ist für den Browser eine eigene Benutzeraktion und
+   * wird deshalb nicht blockiert — der Ersatzweg funktioniert also immer.
+   */
   function showPopupNotice(blocked) {
     noticeLinks.textContent = "";
-    blocked.forEach(function (entry, index) {
-      if (index > 0) noticeLinks.appendChild(document.createTextNode(" · "));
+    blocked.forEach(function (entry) {
       var link = el("a", null, entry.label || entry.url);
       link.href = entry.url;
       link.target = "_blank";

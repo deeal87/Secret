@@ -520,8 +520,31 @@ button { font: inherit; }
   color: var(--rc-notice-ink);
 }
 .notice[hidden] { display: none; }
-.notice p { margin: 0 0 6px; }
-.notice a { font-weight: 600; }
+.notice p { margin: 0 0 10px; }
+.notice p:last-child { margin-bottom: 0; }
+.notice em { font-style: normal; font-weight: 600; }
+.notice__label { font-weight: 600; }
+
+/* Ersatz-Links als Pillen — groß genug zum Treffen, in beiden
+   Erscheinungsbildern lesbar, weil sie die Farbe des Banners erben. */
+.notice__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notice__links a {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid currentColor;
+  border-radius: var(--rc-radius-pill);
+  font-size: var(--rc-fs-xs);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.notice__links a:hover { background: var(--rc-overlay); }
 
 .notice__close {
   flex-shrink: 0;
